@@ -276,20 +276,20 @@ export const AiChatbox: React.FC<AiChatboxProps> = ({ onQuickView }) => {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Open AscendX+ AI shopping chatbox"
+          aria-label="Open Lucy AI chatbox"
           className={launcherStyle}
         >
           <span className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#00F0FF] via-[#8B5CF6] to-[#FF2E93] flex items-center justify-center text-[#05070D]">
             <MessageSquare className="w-4 h-4" aria-hidden="true" />
           </span>
-          <span className="pr-0.5">Ask AI</span>
+          <span className="pr-0.5">Ask Lucy</span>
         </button>
       )}
 
       {open && (
         <section
           role="dialog"
-          aria-label="AscendX+ AI Shopping Assistant"
+          aria-label="Lucy — AscendX+ AI Assistant"
           className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-50 w-[calc(100vw-24px)] sm:w-[404px] h-[min(610px,82vh)] rounded-3xl border border-[#00F0FF]/35 bg-[#0A0D1B] shadow-[0_24px_80px_-18px_rgba(0,240,255,0.42)] flex flex-col overflow-hidden"
         >
           {/* Chat Header */}
@@ -300,10 +300,10 @@ export const AiChatbox: React.FC<AiChatboxProps> = ({ onQuickView }) => {
               </div>
               <div className="min-w-0">
                 <h2 className="text-[14.5px] font-bold text-white leading-tight truncate">
-                  AscendX+ Assistant
+                  Lucy
                 </h2>
                 <p className="text-[11px] text-[#00F0FF] font-medium truncate">
-                  70 devices · Grounded store facts
+                  AscendX+ AI · Direct answers
                 </p>
               </div>
             </div>
@@ -337,11 +337,11 @@ export const AiChatbox: React.FC<AiChatboxProps> = ({ onQuickView }) => {
               <div className="space-y-4">
                 <div className="rounded-2xl border border-white/10 bg-[#10152B] p-4 text-[#D8E2F8]">
                   <p className="font-semibold text-white mb-1">
-                    Welcome to AscendX+ Tech Home
+                    Hi, I&apos;m Lucy.
                   </p>
                   <p className="text-[13px] leading-relaxed text-[#A6B2CF]">
-                    Ask me to recommend phones, laptops, gaming gear, or audio by budget in Naira,
-                    compare official specs, or check delivery from our Kano showroom.
+                    Ask anything about our 70 gadgets, specs, Naira prices, or Kano showroom
+                    delivery — I&apos;ll give you a direct answer.
                   </p>
                 </div>
 
@@ -395,7 +395,7 @@ export const AiChatbox: React.FC<AiChatboxProps> = ({ onQuickView }) => {
                             <span className="w-1.5 h-1.5 rounded-full bg-[#8B5CF6] animate-bounce [animation-delay:-0.1s]" />
                             <span className="w-1.5 h-1.5 rounded-full bg-[#FF2E93] animate-bounce" />
                           </span>
-                          <span>Checking store facts...</span>
+                          <span>Lucy is replying...</span>
                         </span>
                       )}
                     </div>
@@ -443,7 +443,7 @@ export const AiChatbox: React.FC<AiChatboxProps> = ({ onQuickView }) => {
           >
             <div className="flex items-end gap-2">
               <label className="flex-1 min-w-0">
-                <span className="sr-only">Ask AscendX+ AI Assistant</span>
+                <span className="sr-only">Ask Lucy</span>
                 <textarea
                   ref={inputRef}
                   rows={1}
@@ -451,7 +451,7 @@ export const AiChatbox: React.FC<AiChatboxProps> = ({ onQuickView }) => {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
                   maxLength={1200}
-                  placeholder="Ask about specs, Naira prices, or delivery..."
+                  placeholder="Ask Lucy about specs, prices, or delivery..."
                   className="w-full resize-none rounded-xl bg-[#0D1122] border border-white/12 px-3.5 py-2.5 text-[13px] text-white placeholder-[#6D7A9C] max-h-[104px] min-h-[42px]"
                 />
               </label>

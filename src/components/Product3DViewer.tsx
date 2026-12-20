@@ -45,6 +45,8 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
     rimA?: THREE.DirectionalLight;
     rimB?: THREE.DirectionalLight;
     hemi?: THREE.HemisphereLight;
+    pedestalMat?: THREE.MeshStandardMaterial;
+    rimRingMat?: THREE.MeshStandardMaterial;
   }>({});
 
   const [autoRotate, setAutoRotate] = useState(!isSoftwareGl);
@@ -72,44 +74,71 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
 
   // Sync studio lighting presets live
   useEffect(() => {
-    const { scene, key, rimA, rimB, hemi } = lightsRef.current;
+    const { scene, key, rimA, rimB, hemi, pedestalMat, rimRingMat } = lightsRef.current;
     if (!scene || !key || !rimA || !rimB || !hemi) return;
     if (lighting === 'studio') {
-      scene.background = new THREE.Color('#090C18');
-      scene.fog = new THREE.Fog('#090C18', 8, 18);
-      hemi.color.set(0xdbe8ff);
-      hemi.groundColor.set(0x1e2030);
-      hemi.intensity = 0.9;
-      key.color.set(0xfff8f0);
-      key.intensity = 2.4;
-      rimA.color.set(0x9be9ff);
-      rimA.intensity = 1.45;
-      rimB.color.set(0xd4c8ff);
-      rimB.intensity = 1.1;
+      scene.background = new THREE.Color('#0E1118');
+      scene.fog = new THREE.Fog('#0E1118', 10, 22);
+      hemi.color.set(0xeef4ff);
+      hemi.groundColor.set(0x232732);
+      hemi.intensity = 1.05;
+      key.color.set(0xfffaf2);
+      key.intensity = 2.65;
+      rimA.color.set(0xd9ecff);
+      rimA.intensity = 1.65;
+      rimB.color.set(0xf5e8dc);
+      rimB.intensity = 1.15;
+      if (pedestalMat) {
+        pedestalMat.color.set(0x131722);
+        pedestalMat.roughness = 0.34;
+      }
+      if (rimRingMat) {
+        rimRingMat.color.set(0x3a4358);
+        rimRingMat.emissive.set(0x000000);
+        rimRingMat.emissiveIntensity = 0;
+      }
     } else if (lighting === 'neon') {
-      scene.background = new THREE.Color('#05060F');
-      scene.fog = new THREE.Fog('#05060F', 8, 18);
+      scene.background = new THREE.Color('#060711');
+      scene.fog = new THREE.Fog('#060711', 9, 20);
       hemi.color.set(0xc2e9ff);
       hemi.groundColor.set(0x28102f);
-      hemi.intensity = 0.78;
+      hemi.intensity = 0.82;
       key.color.set(0xeef6ff);
-      key.intensity = 2.05;
+      key.intensity = 2.1;
       rimA.color.set(0x00f0ff);
-      rimA.intensity = 2.25;
+      rimA.intensity = 2.35;
       rimB.color.set(0xff2e93);
       rimB.intensity = 1.95;
+      if (pedestalMat) {
+        pedestalMat.color.set(0x090c18);
+        pedestalMat.roughness = 0.24;
+      }
+      if (rimRingMat) {
+        rimRingMat.color.set(0x00f0ff);
+        rimRingMat.emissive.set(0x00f0ff);
+        rimRingMat.emissiveIntensity = 0.65;
+      }
     } else {
-      scene.background = new THREE.Color('#1B2032');
-      scene.fog = new THREE.Fog('#1B2032', 9, 20);
+      scene.background = new THREE.Color('#DDE2EA');
+      scene.fog = new THREE.Fog('#DDE2EA', 12, 24);
       hemi.color.set(0xffffff);
-      hemi.groundColor.set(0x3a4052);
-      hemi.intensity = 1.3;
+      hemi.groundColor.set(0xb5bcc8);
+      hemi.intensity = 1.45;
       key.color.set(0xffffff);
-      key.intensity = 2.75;
-      rimA.color.set(0xedf4ff);
-      rimA.intensity = 1.1;
-      rimB.color.set(0xffe8d6);
-      rimB.intensity = 0.85;
+      key.intensity = 2.45;
+      rimA.color.set(0xf5f8ff);
+      rimA.intensity = 1.15;
+      rimB.color.set(0xfff4e8);
+      rimB.intensity = 0.9;
+      if (pedestalMat) {
+        pedestalMat.color.set(0xcfd6e0);
+        pedestalMat.roughness = 0.55;
+      }
+      if (rimRingMat) {
+        rimRingMat.color.set(0x9aa4b4);
+        rimRingMat.emissive.set(0x000000);
+        rimRingMat.emissiveIntensity = 0;
+      }
     }
     requestRenderRef.current();
   }, [lighting]);
@@ -132,10 +161,11 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
     const height = mount.clientHeight || 420;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#090C18');
-    scene.fog = new THREE.Fog('#090C18', 8, 18);
+    scene.background = new THREE.Color('#0E1118');
+    scene.fog = new THREE.Fog('#0E1118', 10, 22);
 
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 40);
+    // Telephoto 29° product-photography lens avoids wide-angle distortion
+    const camera = new THREE.PerspectiveCamera(29, width / height, 0.1, 45);
     cameraRef.current = camera;
 
     let renderer: THREE.WebGLRenderer;
@@ -153,7 +183,7 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.16;
+    renderer.toneMappingExposure = 1.12;
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     mount.innerHTML = '';
@@ -169,44 +199,55 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
 
     // Zero-dependency procedural studio environment reflections
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
     scene.environment = envTex;
     pmrem.dispose();
 
-    // Photographic 3-point rig
-    const hemi = new THREE.HemisphereLight(0xdbe8ff, 0x1e2030, 0.9);
+    // Photographic 3-point commercial studio rig with tight shadow frustum
+    const hemi = new THREE.HemisphereLight(0xeef4ff, 0x232732, 1.05);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff8f0, 2.4);
-    keyLight.position.set(4.5, 5.8, 4.4);
+    const keyLight = new THREE.DirectionalLight(0xfffaf2, 2.65);
+    keyLight.position.set(4.6, 6.2, 4.8);
     keyLight.castShadow = !isSoftwareGl;
-    keyLight.shadow.mapSize.set(1024, 1024);
-    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 16;
+    keyLight.shadow.camera.left = -3.2;
+    keyLight.shadow.camera.right = 3.2;
+    keyLight.shadow.camera.top = 3.2;
+    keyLight.shadow.camera.bottom = -3.2;
+    keyLight.shadow.bias = -0.00035;
     keyLight.shadow.normalBias = 0.02;
+    keyLight.shadow.radius = 3.5;
     scene.add(keyLight);
 
-    const rimA = new THREE.DirectionalLight(0x9be9ff, 1.45);
-    rimA.position.set(-4.4, 2.6, -3.5);
+    const rimA = new THREE.DirectionalLight(0xd9ecff, 1.65);
+    rimA.position.set(-4.6, 2.8, -3.4);
     scene.add(rimA);
 
-    const rimB = new THREE.DirectionalLight(0xd4c8ff, 1.1);
-    rimB.position.set(3.8, -0.8, -4.0);
+    const rimB = new THREE.DirectionalLight(0xf5e8dc, 1.15);
+    rimB.position.set(3.8, 0.2, -4.2);
     scene.add(rimB);
 
-    lightsRef.current = { scene, key: keyLight, rimA, rimB, hemi };
-
-    // Elongated studio softbox panels for photoreal metallic specular streaks (GPU only)
+    // Elongated studio softbox panels for photoreal metallic & glass bevel highlights (GPU only)
     const softboxes: THREE.RectAreaLight[] = [];
     if (!isSoftwareGl) {
       RectAreaLightUniformsLib.init();
-      const sbLeft = new THREE.RectAreaLight(0xeef6ff, 4.0, 2.6, 5.5);
-      sbLeft.position.set(-3.6, 1.8, 2.4);
+      const sbLeft = new THREE.RectAreaLight(0xf2f7ff, 4.4, 2.4, 6.2);
+      sbLeft.position.set(-3.8, 1.9, 2.6);
       sbLeft.lookAt(0, 0, 0);
       scene.add(sbLeft);
       softboxes.push(sbLeft);
 
-      const sbTop = new THREE.RectAreaLight(0xffffff, 3.2, 5.0, 2.2);
-      sbTop.position.set(0.4, 4.2, 1.6);
+      const sbRight = new THREE.RectAreaLight(0xfff8f0, 3.0, 2.2, 5.4);
+      sbRight.position.set(4.0, 1.4, 2.2);
+      sbRight.lookAt(0, 0, 0);
+      scene.add(sbRight);
+      softboxes.push(sbRight);
+
+      const sbTop = new THREE.RectAreaLight(0xffffff, 3.6, 5.6, 2.2);
+      sbTop.position.set(0.2, 4.6, 1.4);
       sbTop.lookAt(0, 0, 0);
       scene.add(sbTop);
       softboxes.push(sbTop);
@@ -222,45 +263,48 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
     explodeCurrRef.current = 0;
     scene.add(model.group);
 
-    // Grounded turntable reflection disc + soft contact shadow right below device
+    // Grounded official-page cyclorama plinth + crisp radial contact shadow
     const box = new THREE.Box3().setFromObject(model.group);
     const floorY = box.min.y - 0.14;
 
-    const pedestalGeo = new THREE.CylinderGeometry(2.15, 2.22, 0.04, 64);
+    const pedestalGeo = new THREE.CylinderGeometry(2.35, 2.42, 0.055, 80);
     const pedestalMat = new THREE.MeshStandardMaterial({
-      color: 0x0b0f1e,
-      metalness: 0.72,
-      roughness: 0.28,
+      color: 0x131722,
+      metalness: 0.42,
+      roughness: 0.34,
     });
     const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
-    pedestal.position.y = floorY - 0.025;
+    pedestal.position.y = floorY - 0.03;
     pedestal.receiveShadow = true;
     scene.add(pedestal);
 
-    const rimRingGeo = new THREE.TorusGeometry(2.16, 0.008, 12, 80);
+    const rimRingGeo = new THREE.TorusGeometry(2.36, 0.006, 12, 96);
     const rimRingMat = new THREE.MeshStandardMaterial({
-      color: 0x00f0ff,
-      emissive: 0x00f0ff,
-      emissiveIntensity: 0.55,
-      roughness: 0.3,
+      color: 0x3a4358,
+      metalness: 0.72,
+      roughness: 0.25,
+      emissive: 0x000000,
+      emissiveIntensity: 0,
     });
     const rimRing = new THREE.Mesh(rimRingGeo, rimRingMat);
     rimRing.rotation.x = Math.PI / 2;
-    rimRing.position.y = floorY - 0.004;
+    rimRing.position.y = floorY - 0.002;
     scene.add(rimRing);
+
+    lightsRef.current = { scene, key: keyLight, rimA, rimB, hemi, pedestalMat, rimRingMat };
 
     const shadowCanvas = document.createElement('canvas');
     shadowCanvas.width = 256;
     shadowCanvas.height = 256;
     const sctx = shadowCanvas.getContext('2d')!;
-    const sgrad = sctx.createRadialGradient(128, 128, 12, 128, 128, 118);
-    sgrad.addColorStop(0, 'rgba(0,0,0,0.78)');
-    sgrad.addColorStop(0.55, 'rgba(0,0,0,0.28)');
+    const sgrad = sctx.createRadialGradient(128, 128, 10, 128, 128, 120);
+    sgrad.addColorStop(0, 'rgba(0,0,0,0.74)');
+    sgrad.addColorStop(0.5, 'rgba(0,0,0,0.28)');
     sgrad.addColorStop(1, 'rgba(0,0,0,0)');
     sctx.fillStyle = sgrad;
     sctx.fillRect(0, 0, 256, 256);
     const shadowTex = new THREE.CanvasTexture(shadowCanvas);
-    const shadowGeo = new THREE.PlaneGeometry(3.4, 3.4);
+    const shadowGeo = new THREE.PlaneGeometry(3.6, 3.6);
     const shadowMat = new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
@@ -272,7 +316,8 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
     shadowPlane.position.y = floorY + 0.002;
     scene.add(shadowPlane);
 
-    camera.position.copy(model.defaultCameraPos);
+    // Pull back slightly for telephoto 29° lens so hero fills viewport identically to official pages
+    camera.position.copy(model.defaultCameraPos).multiplyScalar(1.22);
     camera.lookAt(0, 0, 0);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -280,10 +325,10 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
-    controls.minDistance = 2.05;
-    controls.maxDistance = 6.2;
+    controls.minDistance = 2.25;
+    controls.maxDistance = 7.4;
     controls.autoRotate = autoRotateRef.current && !isSoftwareGl;
-    controls.autoRotateSpeed = 1.45;
+    controls.autoRotateSpeed = 1.25;
     controls.target.set(0, 0, 0);
     controls.update();
 
@@ -443,17 +488,17 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
     const model = modelRef.current;
     if (!model) return;
     setAutoRotate(false);
-    const dist = model.defaultCameraPos.length();
+    const dist = model.defaultCameraPos.length() * 1.22;
     if (preset === 'front') targetCamRef.current = new THREE.Vector3(0, 0.22, dist);
     if (preset === 'back') targetCamRef.current = new THREE.Vector3(0, 0.22, -dist);
     if (preset === 'side') targetCamRef.current = new THREE.Vector3(dist, 0.14, 0.18);
-    if (preset === 'reset') targetCamRef.current = model.defaultCameraPos.clone();
+    if (preset === 'reset') targetCamRef.current = model.defaultCameraPos.clone().multiplyScalar(1.22);
     requestRenderRef.current();
   };
 
   if (contextLost) {
     return (
-      <div className="w-full h-full flex items-center justify-center bg-[#090C18] text-[#A6B2CF] p-6 text-center text-[13.5px]">
+      <div className="w-full h-full flex items-center justify-center bg-[#0E1118] text-[#A6B2CF] p-6 text-center text-[13.5px]">
         3D graphics context is unavailable on this browser. Switch to Photo view above to
         inspect the product.
       </div>
@@ -461,7 +506,7 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
   }
 
   return (
-    <div className="relative w-full h-full bg-[#090C18] select-none overflow-hidden">
+    <div className="relative w-full h-full bg-[#0E1118] select-none overflow-hidden">
       {/* Isolated WebGL canvas mount */}
       <div
         ref={mountRef}

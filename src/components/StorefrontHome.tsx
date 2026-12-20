@@ -81,16 +81,15 @@ export const StorefrontHome: React.FC<StorefrontHomeProps> = ({
         <div className="grid lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6">
             <p className="text-[12.5px] font-semibold text-[#00F0FF] tracking-wide mb-5">
-              Apple · Samsung · Google Pixel · Xiaomi · Official Specs
+              Apple · Samsung · Google Pixel · Xiaomi
             </p>
             <h1 className="text-[clamp(2.45rem,4.6vw,3.95rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-white">
               Flagship tech in{' '}
               <span className="gradient-neon">pure neon clarity.</span>
             </h1>
-            <p className="mt-5 text-[16px] leading-[1.68] text-[#A6B2CF] max-w-[50ch]">
-              Discover iPhone 16 Pro Max, Galaxy S25 Ultra, Google Pixel 9 Pro, and Xiaomi 15
-              Ultra alongside pro laptops, gaming consoles, and audio — all priced live in
-              Nigerian Naira (₦). Hover any card for specs or click to rotate in 3D.
+            <p className="mt-5 text-[16px] leading-[1.65] text-[#A6B2CF] max-w-[46ch]">
+              Flagship smartphones, pro laptops, consoles, and studio audio — priced live in
+              Nigerian Naira (₦) with interactive 3D inspection.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
@@ -138,11 +137,9 @@ export const StorefrontHome: React.FC<StorefrontHomeProps> = ({
                   </p>
                 </div>
               </div>
-              <div className="p-4">
+              <div className="p-4 flex items-center justify-between gap-2">
                 <p className="text-[14px] font-bold text-white truncate">{iphone.name}</p>
-                <p className="text-[11.5px] text-[#98A6C7] truncate">
-                  Official specs · 3D view
-                </p>
+                <span className="text-[11px] font-medium text-[#00F0FF] shrink-0">3D →</span>
               </div>
             </button>
 
@@ -171,11 +168,9 @@ export const StorefrontHome: React.FC<StorefrontHomeProps> = ({
                   </p>
                 </div>
               </div>
-              <div className="p-4">
+              <div className="p-4 flex items-center justify-between gap-2">
                 <p className="text-[14px] font-bold text-white truncate">{galaxy.name}</p>
-                <p className="text-[11.5px] text-[#98A6C7] truncate">
-                  Official specs · 3D view
-                </p>
+                <span className="text-[11px] font-medium text-[#FF8DC2] shrink-0">3D →</span>
               </div>
             </button>
           </div>
@@ -195,7 +190,7 @@ export const StorefrontHome: React.FC<StorefrontHomeProps> = ({
       {/* Gaming Bento & Loadout Bundle — Dark Neon-Matched Photography */}
       <section
         id="gaming"
-        className="max-w-[1280px] mx-auto px-5 sm:px-8 pt-16 pb-16 border-b border-white/8 scroll-mt-20"
+        className="max-w-[1280px] mx-auto px-5 sm:px-8 py-16 lg:py-20 border-b border-white/8 scroll-mt-20"
       >
         <div className="mb-8">
           <p className="text-[12px] font-semibold tracking-[0.08em] text-[#FF2E93] mb-1.5">
@@ -290,7 +285,7 @@ export const StorefrontHome: React.FC<StorefrontHomeProps> = ({
                       }`}
                     >
                       {selected ? '✓ ' : '+ '}
-                      {item.name} ({formatNaira(item.price)})
+                      {item.name}
                     </button>
                   );
                 })}

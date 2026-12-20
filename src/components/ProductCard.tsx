@@ -49,7 +49,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             className="transition-transform duration-500 group-hover:scale-[1.05]"
           />
           <div
-            className="absolute inset-0 bg-gradient-to-t from-[#05060D]/82 via-[#05060D]/12 to-transparent pointer-events-none transition-opacity duration-200 group-hover:from-[#05060D]/96 group-hover:via-[#05060D]/68"
+            className="absolute inset-0 bg-gradient-to-t from-[#05060D]/62 via-[#05060D]/6 to-transparent pointer-events-none transition-opacity duration-200 group-hover:from-[#05060D]/95 group-hover:via-[#05060D]/65"
             aria-hidden="true"
           />
 
@@ -123,12 +123,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       <div className="flex flex-col flex-1 p-5">
-        <div className="flex items-center gap-2 text-[12px] text-[#98A6C7] mb-1.5">
-          <span className="font-semibold text-[#C8D4F0]">{product.brand}</span>
+        <div className="flex items-center gap-1.5 text-[12px] text-[#8F9EC0] mb-1.5">
+          <span className="font-medium text-[#C8D4F0]">{product.brand}</span>
           <span aria-hidden="true">·</span>
           <span>{product.category}</span>
-          <span aria-hidden="true">·</span>
-          <span>{product.availability}</span>
         </div>
 
         <button
@@ -136,21 +134,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           onClick={() => onQuickView(product)}
           className="text-left cursor-pointer"
         >
-          <h3 className="text-[17px] font-semibold tracking-tight text-white group-hover:text-[#00F0FF] transition-colors">
+          <h3 className="text-[16.5px] font-semibold tracking-tight text-white group-hover:text-[#00F0FF] transition-colors truncate">
             {product.name}
           </h3>
         </button>
 
-        <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#A6B2CF] line-clamp-2 flex-1">
+        <p className="mt-1 text-[13px] leading-relaxed text-[#98A6C7] line-clamp-1 flex-1">
           {product.summary}
         </p>
 
-        {/* Key spec line that illuminates cyan on hover */}
-        <p className="mt-3 text-[11.5px] font-mono tabular-nums text-[#8895B6] group-hover:text-[#00F0FF] transition-colors truncate">
-          {product.specs.slice(0, 3).join(' · ')}
-        </p>
-
-        <div className="mt-3.5 pt-4 border-t border-white/8 flex items-center justify-between gap-3">
+        <div className="mt-4 pt-3.5 border-t border-white/8 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span
               className="text-[15.5px] font-semibold text-white tabular-nums font-mono block truncate"
