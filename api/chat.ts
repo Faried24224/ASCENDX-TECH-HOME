@@ -2,13 +2,18 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   checkRateLimit,
   friendlyProviderError,
+  getGeminiApiKey,
   runChatStream,
   sanitizeMessages,
   sanitizeNgnRate,
-} from '../lib/chatCore';
+} from '../lib/chatCore.js';
+
+export const config = {
+  maxDuration: 60,
+};
 
 interface VercelLikeRequest extends IncomingMessage {
-  body?: { messages?: unknown; ngnRate?: unknown };
+  body?: unknown;
 }
 
 interface VercelLikeResponse extends ServerResponse {
@@ -31,6 +36,9 @@ function sendJson(res: VercelLikeResponse, status: number, payload: Record<strin
 
 async function readJsonBody(req: VercelLikeRequest): Promise<Record<string, unknown>> {
   if (req.body && typeof req.body === 'object') return req.body as Record<string, unknown>;
+  if (typeof req.body === 'string' && req.body.trim()) {
+    return JSON.parse(req.body) as Record<string, unknown>;
+  }
   const chunks: Buffer[] = [];
   let total = 0;
   for await (const chunk of req) {
@@ -50,10 +58,10 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
     return;
   }
 
-  if (!process.env.GEMINI_API_KEY?.trim()) {
+  if (!getGeminiApiKey()) {
     sendJson(res, 503, {
       error:
-        'GEMINI_API_KEY is not configured. Add GEMINI_API_KEY in Vercel Settings → Environment Variables and redeploy.',
+        'GEMINI_API_KEY1 (or GEMINI_API_KEY) is not configured. Add it in Vercel Settings → Environment Variables and redeploy.',
     });
     return;
   }
@@ -92,6 +100,7 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
   res.flushHeaders?.();
 
   const writeEvent = (payload: Record<string, unknown>) => {

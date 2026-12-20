@@ -160,12 +160,19 @@ export const AiChatbox: React.FC<AiChatboxProps> = ({ onQuickView }) => {
       });
 
       if (!response.ok) {
-        let serverError = `Request failed (${response.status}).`;
+        let serverError =
+          response.status === 404
+            ? 'Chat API route (/api/chat) was not found on this deployment. Make sure api/chat.ts and vercel.json are pushed and deployed.'
+            : response.status >= 500
+              ? `Chat server error (${response.status}). Check your Vercel Function logs and make sure GEMINI_API_KEY1 or GEMINI_API_KEY is set.`
+              : `Request failed (${response.status}).`;
         try {
           const data = await response.json();
-          if (typeof data?.error === 'string') serverError = data.error;
+          if (typeof data?.error === 'string' && data.error.trim()) {
+            serverError = data.error;
+          }
         } catch {
-          // ignore json parse error
+          // keep friendly fallback message for HTML/text error responses
         }
         throw new Error(serverError);
       }
@@ -179,39 +186,47 @@ export const AiChatbox: React.FC<AiChatboxProps> = ({ onQuickView }) => {
       let buffer = '';
       let accumulated = '';
 
+      const handleFrame = (frame: string) => {
+        const line = frame
+          .split(/\r?\n/)
+          .find((l) => l.startsWith('data:'));
+        if (!line) return;
+        const jsonStr = line.slice(5).trim();
+        if (!jsonStr) return;
+
+        const event = JSON.parse(jsonStr) as {
+          type?: string;
+          text?: string;
+          error?: string;
+        };
+
+        if (event.type === 'delta' && event.text) {
+          accumulated += event.text;
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId ? { ...m, text: accumulated, streaming: true } : m
+            )
+          );
+        } else if (event.type === 'error') {
+          throw new Error(event.error || 'Assistant encountered an error.');
+        }
+      };
+
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
 
-        const frames = buffer.split('\n\n');
+        const frames = buffer.split(/\r?\n\r?\n/);
         buffer = frames.pop() ?? '';
 
         for (const frame of frames) {
-          const line = frame
-            .split('\n')
-            .find((l) => l.startsWith('data:'));
-          if (!line) continue;
-          const jsonStr = line.slice(5).trim();
-          if (!jsonStr) continue;
-
-          const event = JSON.parse(jsonStr) as {
-            type?: string;
-            text?: string;
-            error?: string;
-          };
-
-          if (event.type === 'delta' && event.text) {
-            accumulated += event.text;
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantId ? { ...m, text: accumulated, streaming: true } : m
-              )
-            );
-          } else if (event.type === 'error') {
-            throw new Error(event.error || 'Assistant encountered an error.');
-          }
+          handleFrame(frame);
         }
+      }
+
+      if (buffer.trim()) {
+        handleFrame(buffer);
       }
 
       setMessages((prev) =>

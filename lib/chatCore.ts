@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { GADGETS } from '../src/data/mockups';
+import { GADGETS } from '../src/data/mockups.js';
 
 export interface IncomingChatMessage {
   role: 'user' | 'assistant';
@@ -96,8 +96,13 @@ export function sanitizeNgnRate(raw: unknown): number {
   return Number.isFinite(num) && num >= 100 && num <= 10_000 ? num : 1390.52;
 }
 
+export function getGeminiApiKey(): string | undefined {
+  const key = process.env.GEMINI_API_KEY1?.trim() || process.env.GEMINI_API_KEY?.trim();
+  return key || undefined;
+}
+
 export function createGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKey = getGeminiApiKey();
   if (!apiKey) return null;
   return new GoogleGenAI({
     apiKey,
@@ -111,7 +116,7 @@ export function friendlyProviderError(error: unknown): { status: number; message
   if (lower.includes('401') || lower.includes('403') || lower.includes('api_key_invalid') || lower.includes('permission_denied')) {
     return {
       status: 503,
-      message: 'The assistant API key is missing or unauthorized. Please check GEMINI_API_KEY in Settings > Secrets (or your hosting environment variables).',
+      message: 'The assistant API key is missing or unauthorized. Please check GEMINI_API_KEY1 (or GEMINI_API_KEY) in Settings > Secrets (or your hosting environment variables).',
     };
   }
   if (lower.includes('429') || lower.includes('resource_exhausted') || lower.includes('quota')) {
@@ -134,7 +139,7 @@ export async function runChatStream(
 ): Promise<void> {
   const ai = createGeminiClient();
   if (!ai) {
-    throw new Error('GEMINI_API_KEY is not configured on the server.');
+    throw new Error('Neither GEMINI_API_KEY1 nor GEMINI_API_KEY is configured on the server.');
   }
 
   const input =

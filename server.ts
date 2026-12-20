@@ -6,10 +6,11 @@ import express, { Request, Response } from 'express';
 import {
   checkRateLimit,
   friendlyProviderError,
+  getGeminiApiKey,
   runChatStream,
   sanitizeMessages,
   sanitizeNgnRate,
-} from './lib/chatCore';
+} from './lib/chatCore.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,10 +24,10 @@ async function startServer() {
   app.use(express.json({ limit: '100kb' }));
 
   app.post('/api/chat', async (req: Request, res: Response) => {
-    if (!process.env.GEMINI_API_KEY?.trim()) {
+    if (!getGeminiApiKey()) {
       res.status(503).json({
         error:
-          'GEMINI_API_KEY is not configured on the server yet. Please set it in Settings > Secrets.',
+          'GEMINI_API_KEY1 (or GEMINI_API_KEY) is not configured on the server yet. Please set it in Settings > Secrets.',
       });
       return;
     }
@@ -52,6 +53,7 @@ async function startServer() {
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
     res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
     res.flushHeaders?.();
 
     const writeEvent = (payload: Record<string, unknown>) => {

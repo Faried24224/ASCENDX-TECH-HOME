@@ -1,4 +1,4 @@
-import { createExtraGadgets } from './extraGadgets';
+import { createExtraGadgets } from './extraGadgets.js';
 
 export type GadgetCategory =
   | 'Smartphones'

@@ -1,4 +1,4 @@
-import type { GadgetProduct } from './mockups';
+import type { GadgetProduct } from './mockups.js';
 
 export function createExtraGadgets(PHOTO: Record<string, string>): GadgetProduct[] {
   return [

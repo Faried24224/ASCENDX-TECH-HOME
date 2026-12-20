@@ -12,7 +12,9 @@ Neon-themed flagship gadget storefront featuring 70 devices across Smartphones, 
 Create a local `.env` file (never commit it to GitHub) or set this in your host's Secrets / Environment Variables panel:
 
 ```env
-GEMINI_API_KEY="your_server_side_gemini_api_key"
+GEMINI_API_KEY1="your_server_side_gemini_api_key"
+# Optional fallback if GEMINI_API_KEY1 is not set:
+# GEMINI_API_KEY="your_server_side_gemini_api_key"
 ```
 
 > **Security rule:** Never prefix the API key with `VITE_` or `NEXT_PUBLIC_`. The key is only read on the server inside `lib/chatCore.ts` (used by both `server.ts` and `api/chat.ts`) and never sent to the browser.
@@ -35,7 +37,7 @@ This repository includes a Vercel Serverless Function at `api/chat.ts` that shar
 1. Push the project to GitHub.
 2. Import the repository in **Vercel Dashboard**.
 3. Go to **Settings → Environment Variables**.
-4. Add **`GEMINI_API_KEY`** (choose **Secret** if offered) and enable **Production** and **Preview**.
+4. Add **`GEMINI_API_KEY1`** (or **`GEMINI_API_KEY`** as fallback; choose **Secret** if offered) and enable **Production** and **Preview**.
 5. Save and **Redeploy** so `/api/chat` can read the variable.
 
 ## Optional Firebase Setup Notes
@@ -50,4 +52,4 @@ Google Sign-In works immediately. To also enable Email & Password signup:
 - [x] Uses approved store facts from `lib/chatCore.ts`.
 - [x] Mobile-friendly responsive chat UI with loading, empty-input, character-limit, and error states.
 - [x] Input validation (max 20 turns, 1,200 chars/message) and per-IP rate limiting (20 req/min).
-- [x] API key stays strictly server-side in `process.env.GEMINI_API_KEY`.
+- [x] API key stays strictly server-side in `process.env.GEMINI_API_KEY1` (falling back to `process.env.GEMINI_API_KEY`).
