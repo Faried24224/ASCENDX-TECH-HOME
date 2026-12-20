@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build Your First Real AI Chatbot</title>
+<meta name="claude:search" content="An animated, scrolling workshop guide that teaches how to build a real AI chatbot with Antigravity, GitHub, Vercel and the Gemini API. Includes animated message-flow diagrams, a live chat demo, a copyable build prompt, a test checklist and troubleshooting. Clean white design, similar to an interactive course or tutorial.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f1630;--mut:#4d5873;--b:#2b59ff;--v:#7a4dff;--g:#00a77f;--a:#ff9f1c;--r:#e5484d;--line:#e4e8f3;--tint:#f4f6ff;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:#fff;color:var(--ink);font:400 clamp(17px,1.1vw + 13px,20px)/1.6 Figtree,system-ui,sans-serif;overflow-x:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;line-height:1.08;letter-spacing:-.02em}
+h1{font-size:clamp(44px,8vw,92px);font-weight:800}
+h2{font-size:clamp(32px,5vw,56px);font-weight:800;max-width:15em}
+h3{font-size:1.3em;font-weight:600}
+#bar{position:fixed;top:0;left:0;height:5px;width:100%;background:linear-gradient(90deg,var(--b),var(--v),var(--g));transform:scaleX(0);transform-origin:0 50%;z-index:9}
+section{min-height:88vh;padding:clamp(64px,10vw,120px) clamp(20px,6vw,80px);position:relative;border-top:1px solid var(--line)}
+section.hero{border:0;display:grid;align-items:center;min-height:100vh;overflow:hidden}
+.w{max-width:1080px;margin:0 auto;width:100%}
+.k{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:var(--b);margin-bottom:14px;font-size:.95em}
+.k:before{content:"";width:28px;height:3px;border-radius:3px;background:currentColor}
+.sub{color:var(--mut);font-size:1.15em;max-width:36em;margin:16px 0 44px}
+p.n{margin-top:40px;padding-left:20px;border-left:5px solid var(--g);max-width:40em;font-weight:500}
+p.n.w2{border-color:var(--a)}p.n.w3{border-color:var(--r)}
+.hl{background:linear-gradient(transparent 62%,#ffe08a 62%);padding:0 2px}
+code{font:500 .88em ui-monospace,Menlo,Consolas,monospace;background:var(--tint);color:var(--v);padding:2px 7px;border-radius:6px}
+a{color:var(--b);font-weight:600;word-break:break-word}
+/* reveal */
+.rv{opacity:0;transform:translateY(30px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+/* hero */
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.38;animation:fl 14s ease-in-out infinite alternate;pointer-events:none}
+.b1{width:420px;height:420px;background:var(--b);top:-120px;right:-80px}
+.b2{width:360px;height:360px;background:var(--v);bottom:-100px;left:-100px;animation-delay:-5s}
+.b3{width:260px;height:260px;background:var(--g);top:40%;left:45%;opacity:.2;animation-delay:-9s}
+@keyframes fl{to{transform:translate(60px,50px) scale(1.2)}}
+.hg{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;position:relative}
+.chat{background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(43,89,255,.22),0 0 0 1px var(--line);overflow:hidden}
+.ch{padding:14px 20px;display:flex;align-items:center;gap:10px;font-weight:600;border-bottom:1px solid var(--line)}
+.ch i{width:10px;height:10px;border-radius:50%;background:var(--g);animation:pl 1.6s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 7px rgba(0,167,127,.2)}}
+.cb{padding:20px;min-height:290px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:85%;padding:11px 16px;border-radius:18px;font-size:.92em;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.m.u{align-self:flex-end;background:var(--b);color:#fff;border-bottom-right-radius:4px}
+.m.a{background:var(--tint);border-bottom-left-radius:4px}
+.m.s{background:#fff8e6;color:#8a5a00;font-size:.8em;align-self:center;border-radius:99px}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--mut);animation:bn 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bn{50%{transform:translateY(-6px);opacity:.4}}
+@keyframes pop{from{opacity:0;transform:scale(.8) translateY(10px)}}
+/* pipelines */
+.pipe{display:flex;flex-wrap:wrap;gap:8px 0;margin:10px 0}
+.pipe>div{flex:1 1 130px;min-width:120px;position:relative;text-align:center;padding:0 12px}
+.pipe>div:not(:last-child):after{content:"";position:absolute;top:36px;left:calc(50% + 46px);right:calc(-50% + 46px);height:3px;background:repeating-linear-gradient(90deg,#c9d1ea 0 8px,transparent 8px 14px);background-size:14px 3px;animation:ds 1s linear infinite}
+@keyframes ds{to{background-position:14px 0}}
+.pipe i{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 12px;border-radius:50%;background:var(--tint);font-size:32px;font-style:normal;transition:.4s}
+.pipe b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:1.1em;transition:color .4s}
+.pipe span{display:block;font-size:.88em;color:var(--mut);margin-top:4px;line-height:1.45}
+.pipe .on i{background:var(--c,var(--b));transform:scale(1.18) translateY(-4px);box-shadow:0 14px 30px -6px var(--c,var(--b))}
+.pipe .on b{color:var(--c,var(--b))}
+.pipe.v{flex-direction:column;align-items:center;gap:0}
+.pipe.v>div{flex:none;padding:0 0 30px}
+.pipe.v>div:not(:last-child):after{top:78px;left:50%;right:auto;width:3px;height:30px;background:repeating-linear-gradient(180deg,#c9d1ea 0 6px,transparent 6px 12px);background-size:3px 12px;margin-left:-1px;animation-name:dv}
+@keyframes dv{to{background-position:0 12px}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,90px)}
+.two h3{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.bad{--c:var(--r)}.ok{--c:var(--g)}
+.tag{font:600 .7em Figtree;padding:4px 12px;border-radius:99px;color:#fff;background:var(--c,var(--b))}
+ul.l{list-style:none;padding:0;margin-top:14px}
+ul.l li{padding:9px 0 9px 34px;position:relative;border-bottom:1px solid var(--line)}
+ul.l li:before{content:"✓";position:absolute;left:0;top:9px;width:22px;height:22px;border-radius:50%;background:var(--g);color:#fff;font-size:13px;display:grid;place-items:center}
+ul.l.x li:before{content:"✕";background:var(--r)}
+/* steps */
+ol.st{list-style:none;padding:0;counter-reset:s;max-width:46em}
+ol.st li{counter-increment:s;position:relative;padding:0 0 26px 62px}
+ol.st li:before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:var(--b);color:#fff;font:700 1.1em 'Bricolage Grotesque';display:grid;place-items:center;box-shadow:0 8px 20px -6px var(--b)}
+ol.st li:after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line);transform:scaleY(0);transform-origin:top;transition:transform .8s .3s}
+ol.st li.in:after{transform:none}ol.st li:last-child:after{display:none}
+ol.st b{display:block;font-size:1.1em}ol.st span{color:var(--mut)}
+/* levels */
+.lv{display:flex;align-items:flex-end;gap:0;margin-top:20px}
+.lv>div{flex:1;padding:22px 24px;color:#fff;border-radius:18px 18px 0 0;height:0;overflow:hidden;transition:height 1.1s cubic-bezier(.2,.8,.2,1)}
+.lv.in>div:nth-child(1){height:230px;background:var(--b)}.lv.in>div:nth-child(2){height:310px;background:var(--v);transition-delay:.25s}.lv.in>div:nth-child(3){height:390px;background:#d6336c;transition-delay:.5s}
+.lv small{opacity:.85;font-weight:600}.lv h3{margin:4px 0 8px}.lv p{font-size:.92em;opacity:.95;line-height:1.45}
+/* prompt */
+.pw{position:relative;margin-top:24px}
+pre{background:#0f1630;color:#d9e1ff;border-radius:18px;padding:28px;font:400 .82em/1.7 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;max-height:520px;overflow:auto}
+pre u{text-decoration:none;color:#ffcf66}pre s{text-decoration:none;color:#7ee0b5;font-weight:700}
+#cp{position:sticky;float:right;top:12px;margin:0 0 -40px;border:0;background:var(--b);color:#fff;font:600 .9em Figtree;padding:10px 20px;border-radius:99px;cursor:pointer;z-index:2;right:12px}
+/* checklist */
+.ck{list-style:none;padding:0;max-width:46em}
+.ck li{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);cursor:pointer;align-items:flex-start}
+.ck i{flex:none;width:32px;height:32px;border:2.5px solid #b9c2dd;border-radius:10px;display:grid;place-items:center;color:transparent;font-style:normal;font-weight:700;transition:.3s}
+.ck li.d i{background:var(--g);border-color:var(--g);color:#fff;transform:rotate(360deg)}
+.ck b{display:block}.ck span{color:var(--mut);font-size:.92em}
+.pg{height:12px;background:var(--line);border-radius:9px;margin:32px 0 8px;max-width:46em;overflow:hidden}
+.pg div{height:100%;width:0;background:linear-gradient(90deg,var(--b),var(--g));transition:width .6s}
+/* faq */
+details{border-bottom:1px solid var(--line);max-width:46em}
+summary{cursor:pointer;padding:20px 40px 20px 0;font:600 1.15em 'Bricolage Grotesque';list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:4px;font-size:1.6em;color:var(--b);transition:.3s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{padding:0 0 22px;color:var(--mut);animation:pop .4s}
+.up{display:flex;gap:20px;flex-wrap:wrap}.up>div{flex:1 1 240px}
+.big{font:800 clamp(52px,9vw,100px)/1 'Bricolage Grotesque';background:linear-gradient(90deg,var(--b),var(--v));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:820px){.hg,.two{grid-template-columns:1fr}.pipe>div:not(:last-child):after{display:none}.pipe>div{flex:1 1 40%}.lv{flex-direction:column;align-items:stretch}.lv>div{border-radius:16px}.lv.in>div:nth-child(n){height:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style></head><body>
+<div id="bar"></div>
+
+<section class="hero"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="w hg"><div>
+<p class="k rv">Practical workshop · Step-by-step guide</p>
+<h1 class="rv">Build your first <span class="big">real AI chatbot</span></h1>
+<p class="sub rv">From a website chat window to a secure, AI-powered assistant. Participant learning guide, December 2026.</p>
+<div class="pipe rv" style="max-width:560px"><div><i>🚀</i><b>Antigravity</b></div><div><i>🐙</i><b>GitHub</b></div><div><i>▲</i><b>Vercel</b></div><div><i>✨</i><b>Gemini</b></div></div>
+</div>
+<div class="chat rv"><div class="ch"><i></i>Your website assistant</div><div class="cb" id="demo"></div></div>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Start here</p><h2 class="rv">What you will build today</h2>
+<p class="sub rv">One real chatbot connected to an AI model, not just a decorative chat box.</p>
+<ol class="st stg">
+<li><b>Understand</b><span>Know the parts of a chatbot and how a message travels.</span></li>
+<li><b>Connect</b><span>Create an API key and connect it safely through a backend.</span></li>
+<li><b>Deploy</b><span>Test the chatbot, push to GitHub and deploy on Vercel.</span></li></ol>
+<p class="n rv"><b>Success check:</b> a visitor asks a question on your live website. Your server sends it to Gemini. Gemini returns an answer. Your website displays that answer.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Foundation</p><h2 class="rv">A chatbot design is not yet an AI chatbot</h2>
+<p class="sub rv">Antigravity can create the interface. The API connection makes the conversation intelligent.</p>
+<div class="two">
+<div class="rv bad"><h3>Chat interface only <span class="tag">Looks done</span></h3>
+<ul class="l x"><li>Message box and Send button</li><li>Pre-written or simulated replies</li><li>No real AI model connection</li><li>Cannot answer new questions intelligently</li></ul></div>
+<div class="rv ok"><h3>Working AI chatbot <span class="tag">Actually done</span></h3>
+<ul class="l"><li>Chat interface</li><li>Secure backend endpoint</li><li>API key stored as a secret</li><li>Request sent to a real AI model</li><li>Model response returned to the visitor</li></ul></div></div>
+<p class="n w2 rv"><b>Class rule:</b> never accept “the chatbot is done” until you have tested a question the developer did not pre-write.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">How it works</p><h2 class="rv">The six-step journey of one message</h2>
+<p class="sub rv">Be able to explain this architecture in your own words. Watch the message travel.</p>
+<div class="pipe rv" style="--c:var(--b)">
+<div><i>🙋</i><b>Visitor</b><span>Types a question</span></div>
+<div><i>🌐</i><b>Website</b><span>Sends message to /api/chat</span></div>
+<div><i>⚙️</i><b>Backend</b><span>Reads secret API key</span></div>
+<div><i>✨</i><b>Gemini API</b><span>Generates an answer</span></div>
+<div><i>🛡️</i><b>Backend</b><span>Returns safe response</span></div>
+<div><i>💬</i><b>Website</b><span>Displays the answer</span></div></div>
+<p class="n w3 rv"><b>Important:</b> the browser must never receive the private API key.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Key concepts</p><h2 class="rv">Know the five building blocks</h2>
+<p class="sub rv">Learn the vocabulary before opening Antigravity.</p>
+<div class="pipe rv" style="--c:var(--v)">
+<div><i>🪟</i><b>Chat UI</b><span>The visible conversation window</span></div>
+<div><i>🧠</i><b>AI model</b><span>The language model that generates responses</span></div>
+<div><i>📜</i><b>System instructions</b><span>Role, tone, rules and boundaries</span></div>
+<div><i>🔌</i><b>Backend / API route</b><span>The secure server-side bridge</span></div>
+<div><i>📚</i><b>Knowledge source</b><span>Business facts the model can use</span></div></div>
+<p class="n rv"><b>API</b> = a defined way for one software system to request a service from another system.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Tools</p><h2 class="rv">What each tool does in this project</h2>
+<p class="sub rv">The tools have different jobs. They are not interchangeable.</p>
+<div class="pipe rv" style="--c:var(--g)">
+<div><i>🚀</i><b>Antigravity</b><span>Builds and edits the website, chat UI and backend code</span></div>
+<div><i>🐙</i><b>GitHub</b><span>Stores code and tracks changes</span></div>
+<div><i>▲</i><b>Vercel</b><span>Deploys the website and runs server-side functions</span></div>
+<div><i>✨</i><b>Gemini API</b><span>Receives prompts and generates AI responses</span></div></div>
+<p class="n rv"><b>Flow:</b> Antigravity creates the project, GitHub stores it, Vercel runs it, Gemini powers the replies.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Choose one model</p><h2 class="rv">For this class, start with Gemini</h2>
+<p class="sub rv">Teach one provider end to end. Compare OpenAI after everyone has a working chatbot.</p>
+<div class="two">
+<div class="rv ok"><h3>Google Gemini API <span class="tag">Use today</span></h3>
+<ul class="l"><li>Create a key in Google AI Studio</li><li>Use the official Google Gen AI SDK</li><li>Store the key as <code>GEMINI_API_KEY</code></li><li>Good fit because you already use Google tools</li></ul></div>
+<div class="rv"><h3>OpenAI API <span class="tag" style="--c:var(--mut)">Later</span></h3>
+<ul class="l"><li>Create a key in the OpenAI developer platform</li><li>Use the official OpenAI SDK / Responses API</li><li>Store the key as <code>OPENAI_API_KEY</code></li><li>API billing is separate from ChatGPT subscriptions</li></ul></div></div>
+<p class="n w2 rv"><b>Important:</b> Gemini API usage and ChatGPT usage are separate products with separate billing. Check the provider’s current pricing, limits and billing setup before class.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Step 1</p><h2 class="rv">Create a Gemini API key</h2>
+<p class="sub rv">Participants create their own key. Never share one class-wide secret.</p>
+<ol class="st stg">
+<li><b>Open Google AI Studio</b><span><a href="https://aistudio.google.com/" target="_blank" rel="noopener">aistudio.google.com</a></span></li>
+<li><b>Sign in</b><span>Use the Google account you want associated with API usage.</span></li>
+<li><b>Open API keys</b><span>Choose the API key area and create a key for a project.</span></li>
+<li><b>Copy it once</b><span>Store it privately. Do not paste it into a public prompt, GitHub or browser code.</span></li></ol>
+<p class="n w3 rv">Treat an API key like a password. If exposed, revoke it and create a replacement.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Step 2</p><h2 class="rv">Keep the API key on the server</h2>
+<p class="sub rv">Never put a private key in frontend JavaScript or a <code>NEXT_PUBLIC_</code> variable.</p>
+<div class="two">
+<div class="rv bad"><h3>Wrong <span class="tag">Exposed</span></h3>
+<div class="pipe v" data-s="1"><div><i>🌐</i><b>Browser code</b></div><div><i>🔑</i><b>GEMINI_API_KEY</b></div><div><i>👀</i><b>Anyone can inspect it</b></div></div></div>
+<div class="rv ok"><h3>Correct <span class="tag">Protected</span></h3>
+<div class="pipe v"><div><i>🌐</i><b>Browser</b><span>Sends the message to /api/chat</span></div><div><i>🔐</i><b>Server</b><span>Holds GEMINI_API_KEY</span></div><div><i>✨</i><b>Gemini API</b></div></div></div></div>
+<p class="n rv">The browser sends the user’s message. The server adds the secret key and contacts Gemini. The key never goes back to the browser.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Step 3</p><h2 class="rv">Add the key to Vercel</h2>
+<p class="sub rv">Use a server-side environment variable, then redeploy.</p>
+<ol class="st stg">
+<li><b>Open</b><span>Vercel Dashboard, then select the correct project.</span></li>
+<li><b>Navigate</b><span>Settings → Environment Variables</span></li>
+<li><b>Add name</b><span><code>GEMINI_API_KEY</code></span></li>
+<li><b>Add value</b><span>Paste the private key. Choose Secret if the interface offers Config / Secret.</span></li>
+<li><b>Choose scope</b><span>Enable the environments you will test: Preview and Production (and Development if needed).</span></li>
+<li><b>Save and redeploy</b><span>Redeploy so the new variable is available to the deployed function.</span></li></ol>
+<p class="n w3 rv">Do not name it <code>NEXT_PUBLIC_GEMINI_API_KEY</code>. NEXT_PUBLIC variables are exposed to the browser in frameworks that use this convention.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Step 4</p><h2 class="rv">Create the secure backend endpoint</h2>
+<p class="sub rv">The frontend calls your own backend route, never Gemini directly.</p>
+<div class="pipe rv" style="--c:var(--v)">
+<div><i>💬</i><b>Chat window</b></div><div><i>🧪</i><b>/api/chat</b><span>Validates input</span></div><div><i>🔑</i><b>Server</b><span>Reads secret key</span></div><div><i>✨</i><b>Gemini API</b></div><div><i>↩️</i><b>Answer</b><span>Back to the chat window</span></div></div>
+<p class="n rv">The backend should validate message size, handle errors, limit abuse and return only the response data the browser needs.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Step 5</p><h2 class="rv">Give Antigravity a precise build brief</h2>
+<p class="sub rv">First ask it to inspect the existing project. Do not ask it to replace the whole website.</p>
+<div class="two">
+<div class="rv"><h3>Have ready</h3><ul class="l"><li>Your deployed Vercel website URL</li><li>The GitHub-connected project open in Antigravity</li><li>Your Gemini API key (keep it private)</li><li>A short description of the business and chatbot purpose</li></ul></div>
+<div class="rv"><h3>Tell Antigravity what must stay</h3><ul class="l"><li>Preserve current pages and design</li><li>Inspect the real framework and file structure</li><li>Reuse the existing project</li><li>Build a real server-side API route</li><li>Explain any manual dashboard steps</li></ul></div></div>
+<p class="n rv">The live URL helps Antigravity understand the visible site. The project files reveal the actual code and framework. Provide both when possible.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Copy and paste</p><h2 class="rv">Antigravity prompt: build the working chatbot</h2>
+<p class="sub rv">Replace the <span class="hl">bracketed details</span>. Never include the actual API key in this prompt.</p>
+<div class="pw rv"><button id="cp">Copy prompt</button><pre id="pr">I have an existing website/application deployed at: [PASTE VERCEL URL].
+The source code is open in this Antigravity project and connected to GitHub.
+
+TASK:
+Inspect the existing codebase, identify its framework, routing system and deployment setup. Preserve the current design, pages, content and branding. Do not rebuild the website from scratch.
+
+Build a real AI chatbot for [BUSINESS / WEBSITE NAME].
+Its purpose is: [WHAT IT SHOULD HELP VISITORS DO].
+Its tone: [TONE]. It must not invent business facts.
+
+TECHNICAL REQUIREMENTS:
+1. Use the official current Google Gen AI JavaScript/TypeScript SDK and a currently supported Gemini text model.
+2. Create a server-side endpoint compatible with this project's framework and Vercel deployment (for example /api/chat where appropriate).
+3. Read the key only from process.env.GEMINI_API_KEY on the server.
+4. Never expose the key in browser code, HTML, logs, GitHub, or NEXT_PUBLIC variables.
+5. The browser sends the message to my backend endpoint; the backend calls Gemini and returns the answer.
+6. Add loading, empty-input handling, error messages and a mobile-friendly chat UI.
+7. Add a clear system instruction for the business. Do not make up prices, opening hours or policies.
+8. Validate requests, limit message length and handle provider errors safely.
+9. Add a README explaining setup, required environment variable and deployment.
+10. Do not claim it works until you test the API route and explain any remaining manual steps.
+
+Before coding, show me your implementation plan and the files you intend to change. Then implement the smallest safe changes.</pre></div>
+<p class="n rv"><b>Your task:</b> replace every [BRACKETED FIELD] with real project details.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Level up</p><h2 class="rv">Three levels of chatbot knowledge</h2>
+<p class="sub rv">Do not start with complex RAG. Build confidence in stages.</p>
+<div class="lv rv">
+<div><small>Level 1</small><h3>Instructions only</h3><p>The model follows a system prompt and answers general questions.</p></div>
+<div><small>Level 2</small><h3>Business knowledge</h3><p>Add approved business facts: services, FAQs, prices, policies and contact details.</p></div>
+<div><small>Level 3</small><h3>Retrieved information</h3><p>Search connected documents, databases or approved external sources at question time.</p></div></div>
+<p class="n rv">Level 3 usually needs retrieval/search logic, data permissions and source-grounding, not just a longer system prompt.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Level 2</p><h2 class="rv">How to make it answer from the business website</h2>
+<p class="sub rv">A URL is a starting reference, not automatic, permanent knowledge.</p>
+<div class="pipe rv" style="--c:var(--v)">
+<div><i>🔗</i><b>Website URL</b><span>Participant provides the live site URL</span></div>
+<div><i>🧲</i><b>Extract content</b><span>Read approved pages or provide clean business content</span></div>
+<div><i>🗂️</i><b>Prepare facts</b><span>Organise FAQs, services, prices, policies and links</span></div>
+<div><i>📨</i><b>Provide context</b><span>Send relevant facts with each model request</span></div></div>
+<p class="n w2 rv"><b>Important:</b> a model does not automatically crawl your live website every time someone asks a question. Build a content-ingestion or retrieval step, refresh content when it changes, and respect site access rules.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Level 3</p><h2 class="rv">RAG: retrieve first, answer second</h2>
+<p class="sub rv">Retrieval-Augmented Generation grounds an answer in selected source material.</p>
+<div class="pipe rv" style="--c:#d6336c">
+<div><i>📄</i><b>Sources</b><span>PDFs, FAQs, website pages, database</span></div>
+<div><i>🏷️</i><b>Index</b><span>Split, label and index content for search</span></div>
+<div><i>🔍</i><b>Retrieve</b><span>Find the most relevant passages for the question</span></div>
+<div><i>✨</i><b>Generate</b><span>Send question and passages to the AI model</span></div>
+<div><i>✅</i><b>Respond</b><span>Answer with source-aware information</span></div></div>
+<p class="n rv"><b>Good rule:</b> if no reliable source is found, say you do not have enough information.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Quality check</p><h2 class="rv">Test it like a real product</h2>
+<p class="sub rv">A successful deployment is not proof that the chatbot works. Tap each check as you pass it.</p>
+<ul class="ck stg" id="ck">
+<li><i>✓</i><div><b>Does it answer a normal question?</b><span>Test a question about a real service.</span></div></li>
+<li><i>✓</i><div><b>Does it admit what it does not know?</b><span>Ask for an unlisted price or policy.</span></div></li>
+<li><i>✓</i><div><b>Does it use the correct source facts?</b><span>Compare the answer with the website.</span></div></li>
+<li><i>✓</i><div><b>Does it work on mobile?</b><span>Test the live site on a phone.</span></div></li>
+<li><i>✓</i><div><b>Are errors handled?</b><span>Test empty input and a temporary API failure.</span></div></li>
+<li><i>✓</i><div><b>Is the key protected?</b><span>Inspect browser code and GitHub. The secret must not appear.</span></div></li></ul>
+<div class="pg"><div id="pgf"></div></div><b id="pgt">0 of 6 checks passed</b>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">If something breaks</p><h2 class="rv">Common problems and what to check</h2>
+<p class="sub rv">Use this list before rebuilding the project.</p>
+<div class="rv">
+<details><summary>Chat UI responds with fixed text</summary><p>The app may still be using mock replies. Inspect the send-message handler.</p></details>
+<details><summary>API key missing / 401 / 403</summary><p>Check key validity, provider project, API access and the server environment variable.</p></details>
+<details><summary>Works locally, fails on Vercel</summary><p>Check Vercel environment scope and function logs, and redeploy after changing variables.</p></details>
+<details><summary>Request times out</summary><p>Check the network call, server function limits, model availability and request size.</p></details>
+<details><summary>Wrong business facts</summary><p>Improve source content and retrieval. Do not rely on a vague prompt.</p></details></div>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Your practical task</p><h2 class="rv">Your deliverable: a live business chatbot</h2>
+<p class="sub rv">Work on the website you built in the previous session.</p>
+<ol class="st stg">
+<li><b>Build</b><span>Add a real chat interface and a server-side Gemini connection.</span></li>
+<li><b>Ground</b><span>Give it accurate business information and clear rules.</span></li>
+<li><b>Publish</b><span>Push to GitHub, deploy on Vercel and test the live URL.</span></li></ol>
+<p class="n rv"><b>Show the class:</b> one question it answers correctly, one question it refuses to guess, and proof that the API key is not exposed.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">What comes next</p><h2 class="rv">From chatbot to AI agent</h2>
+<p class="sub rv">Once the chatbot works, extend it carefully into an assistant that can use tools.</p>
+<div class="pipe rv" style="--c:var(--g)">
+<div><i>💬</i><b>Today: Chatbot</b><span>Understands questions and generates answers using a model and relevant context.</span></div>
+<div><i>📚</i><b>Next: Knowledge</b><span>Retrieves approved business information from documents, pages or databases.</span></div>
+<div><i>🤖</i><b>Then: Agent</b><span>Uses approved tools, such as Sheets or Calendar, to complete tasks with safeguards.</span></div></div>
+<p class="n w3 rv">Do not give an agent permission to send, delete, purchase or modify records without validation and human approval where appropriate.</p>
+</div></section>
+
+<section><div class="w">
+<p class="k rv">Reference links</p><h2 class="rv">Official documentation to keep beside you</h2>
+<p class="sub rv">Provider interfaces and model availability change. Always check current docs before class.</p>
+<ol class="st stg">
+<li><b>Google AI Studio: Gemini API getting started</b><span><a href="https://aistudio.google.com/docs/get-started" target="_blank" rel="noopener">aistudio.google.com/docs/get-started</a></span></li>
+<li><b>Gemini API: official getting started guide</b><span><a href="https://ai.google.dev/gemini-api/docs/get-started" target="_blank" rel="noopener">ai.google.dev/gemini-api/docs/get-started</a></span></li>
+<li><b>Vercel: Environment Variables</b><span><a href="https://vercel.com/docs/environment-variables" target="_blank" rel="noopener">vercel.com/docs/environment-variables</a></span></li>
+<li><b>OpenAI API: Developer quickstart</b><span><a href="https://developers.openai.com/api/docs/quickstart" target="_blank" rel="noopener">developers.openai.com/api/docs/quickstart</a></span></li>
+<li><b>Vercel: Functions and runtime environment variables</b><span><a href="https://vercel.com/docs/functions/runtimes" target="_blank" rel="noopener">vercel.com/docs/functions/runtimes</a></span></li></ol>
+<p class="n w2 rv">Check model names, SDK versions, pricing and API limits in the official documentation on the day you teach.</p>
+</div></section>
+
+<script>
+const $=(s,e=document)=>[...e.querySelectorAll(s)];
+$('.stg').forEach(g=>[...g.children].forEach((c,i)=>{c.classList.add('rv');c.style.transitionDelay=i*110+'ms'}));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+$('.rv').forEach(e=>io.observe(e));
+const bar=document.getElementById('bar');
+addEventListener('scroll',()=>{bar.style.transform='scaleX('+scrollY/(document.body.scrollHeight-innerHeight)+')'},{passive:true});
+// pipelines: highlight each node in turn
+$('.pipe').forEach((p,k)=>{const n=[...p.children];let i=0;setInterval(()=>{n.forEach(x=>x.classList.remove('on'));n[i++%n.length].classList.add('on')},1300+k*40)});
+// hero chat demo
+const demo=document.getElementById('demo');
+const script=[['u','What are your opening hours?'],['s','Checking approved business facts…'],['t'],['a','I don’t have opening hours in my approved information yet. Please check the Contact page or ask the team directly.'],['u','What services do you offer?'],['t'],['a','I can help with the services listed on this website. Which one would you like to know more about?']];
+function add(c,h){const d=document.createElement('div');d.className='m '+c;d.innerHTML=h;demo.append(d);return d}
+async function run(){for(;;){demo.innerHTML='';let t;for(const[k,x]of script){await new Promise(r=>setTimeout(r,k=='t'?900:1500));if(k=='t')t=add('a','<span class=dots><span></span><span></span><span></span></span>');else{if(t){t.remove();t=null}add(k,x)}}await new Promise(r=>setTimeout(r,4000))}}
+run();
+// copy
+document.getElementById('cp').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(document.getElementById('pr').innerText);b.textContent='Copied ✓'}catch(_){const r=document.createRange();r.selectNodeContents(document.getElementById('pr'));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Selected. Press copy'}setTimeout(()=>b.textContent='Copy prompt',2200)};
+// checklist
+const ck=$('#ck li');ck.forEach(l=>l.onclick=()=>{l.classList.toggle('d');const n=ck.filter(x=>x.classList.contains('d')).length;pgf.style.width=n/ck.length*100+'%';pgt.textContent=n==ck.length?'All 6 checks passed. Ship it! 🎉':n+' of 6 checks passed'});
+</script>
+</body></html>

@@ -5,6 +5,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Heart, ShoppingBag, User } from 'lucide-react';
+import { AiChatbox } from './components/AiChatbox';
 import { AuthModal } from './components/AuthModal';
 import { BagDrawer, BagEntry, QuickViewModal } from './components/BagAndQuickView';
 import { BrandLogo } from './components/BrandLogo';
@@ -424,6 +425,7 @@ function StorefrontApp() {
         onPlaceOrder={handlePlaceOrder}
       />
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} onToast={showToast} />
+      <AiChatbox onQuickView={setQuickViewProduct} />
     </div>
   );
 }
