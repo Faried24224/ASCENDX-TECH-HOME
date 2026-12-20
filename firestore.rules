@@ -1,0 +1,225 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Shared Security Primitives ----------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidState(val) {
+      return val is string && val.size() <= 40 && val in [
+        '',
+        'Lagos',
+        'Abuja (FCT)',
+        'Rivers (Port Harcourt)',
+        'Kano',
+        'Oyo (Ibadan)',
+        'Enugu',
+        'Kaduna',
+        'Ogun',
+        'Delta',
+        'Anambra',
+        'Edo',
+        'Akwa Ibom'
+      ];
+    }
+
+    function isValidPaymentMethod(val) {
+      return val is string && val.size() <= 60 && val in [
+        'Card (Paystack / Flutterwave)',
+        'Bank Transfer',
+        'Pay on Delivery'
+      ];
+    }
+
+    function isValidWishlist(list) {
+      return list is list
+        && list.size() <= 50
+        && (list.size() == 0 || (list[0] is string && list[0].size() >= 1 && list[0].size() <= 128));
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'deliveryState', 'wishlistIds', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'deliveryState', 'address', 'wishlistIds', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.uid == request.auth.uid
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 150
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 32))
+        && isValidState(data.deliveryState)
+        && (!('address' in data) || (data.address is string && data.address.size() <= 200))
+        && isValidWishlist(data.wishlistIds)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBagItem(data, itemId) {
+      return data.keys().hasAll(['itemId', 'userId', 'productId', 'name', 'brand', 'priceUsd', 'qty', 'image', 'updatedAt'])
+        && data.keys().hasOnly(['itemId', 'userId', 'productId', 'name', 'brand', 'priceUsd', 'qty', 'image', 'updatedAt'])
+        && data.itemId is string && data.itemId == itemId && isValidId(data.itemId)
+        && data.userId is string && data.userId == request.auth.uid
+        && data.productId is string && isValidId(data.productId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 60
+        && data.priceUsd is number && data.priceUsd >= 0 && data.priceUsd <= 50000
+        && data.qty is int && data.qty >= 1 && data.qty <= 20
+        && data.image is string && data.image.size() >= 1 && data.image.size() <= 400
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderRecord(data, orderId) {
+      return data.keys().hasAll([
+          'orderId',
+          'userId',
+          'orderNo',
+          'itemCount',
+          'itemsSummary',
+          'deliveryLabel',
+          'paymentMethod',
+          'subtotalUsd',
+          'shippingNgn',
+          'totalNgn',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId',
+          'userId',
+          'orderNo',
+          'itemCount',
+          'itemsSummary',
+          'deliveryLabel',
+          'paymentMethod',
+          'subtotalUsd',
+          'shippingNgn',
+          'totalNgn',
+          'status',
+          'createdAt'
+        ])
+        && data.orderId is string && data.orderId == orderId && isValidId(data.orderId)
+        && data.userId is string && data.userId == request.auth.uid
+        && data.orderNo is string && data.orderNo.size() >= 3 && data.orderNo.size() <= 24
+        && data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 100
+        && data.itemsSummary is string && data.itemsSummary.size() >= 1 && data.itemsSummary.size() <= 1000
+        && data.deliveryLabel is string && data.deliveryLabel.size() >= 1 && data.deliveryLabel.size() <= 120
+        && isValidPaymentMethod(data.paymentMethod)
+        && data.subtotalUsd is number && data.subtotalUsd >= 0 && data.subtotalUsd <= 250000
+        && data.shippingNgn is number && data.shippingNgn >= 0 && data.shippingNgn <= 5000000
+        && data.totalNgn is number && data.totalNgn >= 0 && data.totalNgn <= 500000000
+        && data.status is string && data.status in ['confirmed', 'processing', 'dispatched', 'delivered']
+        && data.createdAt is timestamp;
+    }
+
+    function userProfileExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // ---------- /users/{userId} (PII Strictly Owner-Only) ----------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isVerifiedOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update contact & delivery profile details
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'deliveryState', 'address', 'updatedAt'])
+          ||
+          // Action: Update wishlist
+          incoming().diff(existing()).affectedKeys().hasOnly(['wishlistIds', 'updatedAt'])
+          ||
+          // Action: Combined profile + wishlist sync
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'deliveryState', 'address', 'wishlistIds', 'updatedAt'])
+        );
+
+      allow delete: if false;
+
+      // ---------- /users/{userId}/bag/{itemId} ----------
+      match /bag/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isVerifiedOwner(userId);
+        allow list: if isVerifiedOwner(userId) && existing().userId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isValidBagItem(incoming(), itemId)
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isValidBagItem(incoming(), itemId)
+          && incoming().userId == existing().userId
+          && incoming().itemId == existing().itemId
+          && incoming().productId == existing().productId
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['qty', 'updatedAt'])
+            ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['qty', 'priceUsd', 'name', 'updatedAt'])
+          )
+          && userProfileExists(userId);
+
+        allow delete: if isValidId(userId) && isValidId(itemId) && isVerifiedOwner(userId);
+      }
+
+      // ---------- /users/{userId}/orders/{orderId} (Immutable Receipts) ----------
+      match /orders/{orderId} {
+        allow get: if isValidId(userId) && isValidId(orderId) && isVerifiedOwner(userId);
+        allow list: if isVerifiedOwner(userId) && existing().userId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(orderId)
+          && isValidOrderRecord(incoming(), orderId)
+          && incoming().status == 'confirmed'
+          && incoming().createdAt == request.time
+          && userProfileExists(userId);
+
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile, contact details, default Nigerian delivery state, and bounded wishlist stored per user UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Customer full name",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Customer email address (PII)",
+          "minLength": 3,
+          "maxLength": 150,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Customer phone number (PII)",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "deliveryState": {
+          "type": "string",
+          "description": "Preferred Nigerian delivery state",
+          "enum": [
+            "",
+            "Lagos",
+            "Abuja (FCT)",
+            "Rivers (Port Harcourt)",
+            "Kano",
+            "Oyo (Ibadan)",
+            "Enugu",
+            "Kaduna",
+            "Ogun",
+            "Delta",
+            "Anambra",
+            "Edo",
+            "Akwa Ibom"
+          ],
+          "maxLength": 40
+        },
+        "address": {
+          "type": "string",
+          "description": "Street delivery address (PII)",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "wishlistIds": {
+          "type": "array",
+          "description": "Bounded list of saved product IDs (max 50)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update"
+        }
+      },
+      "required": ["uid", "fullName", "email", "deliveryState", "wishlistIds", "createdAt", "updatedAt"]
+    },
+    "BagItem": {
+      "title": "BagItem",
+      "description": "Single product variant entry in a signed-in user's shopping bag.",
+      "type": "object",
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "description": "Document ID identifying the variant",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Base catalog product ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name including finish and storage variant",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "brand": {
+          "type": "string",
+          "description": "Brand name",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "priceUsd": {
+          "type": "number",
+          "description": "Unit price in USD"
+        },
+        "qty": {
+          "type": "integer",
+          "description": "Quantity between 1 and 20"
+        },
+        "image": {
+          "type": "string",
+          "description": "Product thumbnail URL",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update"
+        }
+      },
+      "required": ["itemId", "userId", "productId", "name", "brand", "priceUsd", "qty", "image", "updatedAt"]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Immutable customer order receipt placed via AscendX+ Tech Home checkout.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "description": "Order document ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderNo": {
+          "type": "string",
+          "description": "Human-readable order code",
+          "minLength": 3,
+          "maxLength": 24
+        },
+        "itemCount": {
+          "type": "integer",
+          "description": "Total number of units ordered"
+        },
+        "itemsSummary": {
+          "type": "string",
+          "description": "Readable snapshot of ordered items",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "deliveryLabel": {
+          "type": "string",
+          "description": "Selected Nigerian shipping route",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Selected payment method",
+          "enum": [
+            "Card (Paystack / Flutterwave)",
+            "Bank Transfer",
+            "Pay on Delivery"
+          ],
+          "maxLength": 60
+        },
+        "subtotalUsd": {
+          "type": "number",
+          "description": "Order subtotal in USD"
+        },
+        "shippingNgn": {
+          "type": "number",
+          "description": "Shipping fee in NGN"
+        },
+        "totalNgn": {
+          "type": "number",
+          "description": "Grand total in NGN"
+        },
+        "status": {
+          "type": "string",
+          "description": "Order lifecycle status",
+          "enum": ["confirmed", "processing", "dispatched", "delivered"],
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was created"
+        }
+      },
+      "required": [
+        "orderId",
+        "userId",
+        "orderNo",
+        "itemCount",
+        "itemsSummary",
+        "deliveryLabel",
+        "paymentMethod",
+        "subtotalUsd",
+        "shippingNgn",
+        "totalNgn",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile containing PII and bounded wishlistIds; accessible strictly by the owning verified user."
+    },
+    "/users/{userId}/bag/{itemId}": {
+      "schema": { "$ref": "#/entities/BagItem" },
+      "description": "Persistent shopping bag items scoped strictly to the owning verified user."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Immutable customer order receipts scoped strictly to the owning verified user."
+    }
+  }
+}

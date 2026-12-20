@@ -1,0 +1,6 @@
+{
+  "name": "Kova Showcase",
+  "description": "Eight interactive dark-obsidian product website mockups for smartphones, laptops, gaming gear, audio devices, wearables, and creator hardware.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
