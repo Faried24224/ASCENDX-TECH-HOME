@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import { ChevronDown, ChevronUp, Pause, Play, RotateCcw, SunMedium } from 'lucide-react';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { ChevronDown, ChevronUp, Pause, Play, RotateCcw, SunMedium, Upload, X } from 'lucide-react';
 import { GadgetProduct } from '../data/mockups';
 import { buildProductModel, ProductModelHandle } from './product3dBuilders';
 
@@ -55,6 +56,62 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
   const [lighting, setLighting] = useState<LightingPreset>('studio');
   const [dockOpen, setDockOpen] = useState(true);
   const [contextLost, setContextLost] = useState(false);
+  const [customModel, setCustomModel] = useState<{ url: string; name: string } | null>(null);
+  const [modelStatus, setModelStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
+  const [modelMessage, setModelMessage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const activeObjectUrlRef = useRef<string | null>(null);
+
+  // Clear uploaded .glb when switching products
+  useEffect(() => {
+    if (activeObjectUrlRef.current) {
+      URL.revokeObjectURL(activeObjectUrlRef.current);
+      activeObjectUrlRef.current = null;
+    }
+    setCustomModel(null);
+    setModelStatus('idle');
+    setModelMessage(null);
+  }, [product.id]);
+
+  // Revoke any object URL on unmount
+  useEffect(() => {
+    return () => {
+      if (activeObjectUrlRef.current) {
+        URL.revokeObjectURL(activeObjectUrlRef.current);
+        activeObjectUrlRef.current = null;
+      }
+    };
+  }, []);
+
+  const resolvedModelUrl = customModel?.url ?? product.modelUrl ?? null;
+
+  const handleGlbUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/\.(glb|gltf)$/i.test(file.name)) {
+      setModelStatus('error');
+      setModelMessage('Choose a .glb or .gltf 3D model file.');
+      return;
+    }
+    if (activeObjectUrlRef.current) {
+      URL.revokeObjectURL(activeObjectUrlRef.current);
+    }
+    const url = URL.createObjectURL(file);
+    activeObjectUrlRef.current = url;
+    setModelMessage(null);
+    setCustomModel({ url, name: file.name });
+  };
+
+  const clearCustomModel = () => {
+    if (activeObjectUrlRef.current) {
+      URL.revokeObjectURL(activeObjectUrlRef.current);
+      activeObjectUrlRef.current = null;
+    }
+    setCustomModel(null);
+    setModelStatus('idle');
+    setModelMessage(null);
+  };
 
   // Sync exploded view slider target
   useEffect(() => {
@@ -253,15 +310,38 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
       softboxes.push(sbTop);
     }
 
-    // Build brand-accurate procedural 3D hardware model
+    // Build brand-accurate procedural 3D hardware model immediately (also acts as fallback)
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
     const model = buildProductModel(product, colorHex, maxAniso);
     modelRef.current = model;
-    setHasExplode(model.explodeLayers.length > 0);
+    setHasExplode(model.explodeLayers.length > 0 && !resolvedModelUrl);
     setExplodePct(0);
     explodeTargetRef.current = 0;
     explodeCurrRef.current = 0;
     scene.add(model.group);
+
+    let activeGltfRoot: THREE.Object3D | null = null;
+    const disposeGltf = (root: THREE.Object3D) => {
+      root.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (mesh.geometry) mesh.geometry.dispose();
+        const mats = Array.isArray(mesh.material)
+          ? mesh.material
+          : mesh.material
+          ? [mesh.material]
+          : [];
+        mats.forEach((m) => {
+          const std = m as THREE.MeshStandardMaterial;
+          std.map?.dispose();
+          std.normalMap?.dispose();
+          std.roughnessMap?.dispose();
+          std.metalnessMap?.dispose();
+          std.bumpMap?.dispose();
+          std.emissiveMap?.dispose();
+          m.dispose();
+        });
+      });
+    };
 
     // Grounded official-page cyclorama plinth + crisp radial contact shadow
     const box = new THREE.Box3().setFromObject(model.group);
@@ -315,6 +395,73 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
     shadowPlane.rotation.x = -Math.PI / 2;
     shadowPlane.position.y = floorY + 0.002;
     scene.add(shadowPlane);
+
+    const placePedestalForObject = (target: THREE.Object3D) => {
+      const targetBox = new THREE.Box3().setFromObject(target);
+      const targetFloorY = targetBox.min.y - 0.14;
+      pedestal.position.y = targetFloorY - 0.03;
+      rimRing.position.y = targetFloorY - 0.002;
+      shadowPlane.position.y = targetFloorY + 0.002;
+    };
+
+    // Load optional licensed .glb / .gltf asset when configured or uploaded
+    if (resolvedModelUrl) {
+      setModelStatus('loading');
+      setModelMessage(null);
+      const loader = new GLTFLoader();
+      loader.load(
+        resolvedModelUrl,
+        (gltf) => {
+          if (disposed) {
+            disposeGltf(gltf.scene);
+            return;
+          }
+          const root = gltf.scene;
+          const rawBox = new THREE.Box3().setFromObject(root);
+          const rawSize = rawBox.getSize(new THREE.Vector3());
+          const rawCenter = rawBox.getCenter(new THREE.Vector3());
+          const maxDim = Math.max(rawSize.x, rawSize.y, rawSize.z) || 1;
+          const scale = 2.15 / maxDim;
+          root.scale.setScalar(scale);
+          root.position.set(
+            -rawCenter.x * scale,
+            -rawCenter.y * scale,
+            -rawCenter.z * scale
+          );
+          root.traverse((obj) => {
+            const mesh = obj as THREE.Mesh;
+            if (mesh.isMesh) {
+              mesh.castShadow = !isSoftwareGl;
+              mesh.receiveShadow = !isSoftwareGl;
+              const mats = Array.isArray(mesh.material)
+                ? mesh.material
+                : mesh.material
+                ? [mesh.material]
+                : [];
+              mats.forEach((m) => {
+                const std = m as THREE.MeshStandardMaterial;
+                if (std.map) std.map.anisotropy = maxAniso;
+              });
+            }
+          });
+          scene.remove(model.group);
+          activeGltfRoot = root;
+          scene.add(root);
+          placePedestalForObject(root);
+          setHasExplode(false);
+          setModelStatus('loaded');
+          requestRender();
+        },
+        undefined,
+        () => {
+          if (disposed) return;
+          setModelStatus('error');
+          setModelMessage('Could not load that 3D file. Showing built-in studio model.');
+          setHasExplode(model.explodeLayers.length > 0);
+          requestRender();
+        }
+      );
+    }
 
     // Pull back slightly for telephoto 29° lens so hero fills viewport identically to official pages
     camera.position.copy(model.defaultCameraPos).multiplyScalar(1.22);
@@ -468,6 +615,11 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
       renderer.domElement.removeEventListener('webglcontextlost', handleLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleRestored);
       model.dispose();
+      if (activeGltfRoot) {
+        scene.remove(activeGltfRoot);
+        disposeGltf(activeGltfRoot);
+        activeGltfRoot = null;
+      }
       pedestalGeo.dispose();
       pedestalMat.dispose();
       rimRingGeo.dispose();
@@ -480,9 +632,9 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
       renderer.dispose();
       modelRef.current = null;
     };
-    // Re-build scene cleanly when selected product changes
+    // Re-build scene cleanly when selected product or custom .glb changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [product.id]);
+  }, [product.id, resolvedModelUrl]);
 
   const jumpToView = (preset: 'front' | 'back' | 'side' | 'reset') => {
     const model = modelRef.current;
@@ -515,9 +667,29 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
       />
 
       {/* Minimal top-left hint (no backdrop-filter over WebGL) */}
-      <div className="pointer-events-none absolute top-3.5 left-3.5 px-3 py-1.5 rounded-lg bg-[#0D1124]/92 border border-white/10 text-[11.5px] font-medium text-[#D2DCF4]">
-        Drag to rotate 360° · Scroll to zoom
+      <div className="pointer-events-none absolute top-3.5 left-3.5 flex flex-col gap-1.5 max-w-[70%]">
+        <div className="px-3 py-1.5 rounded-lg bg-[#0D1124]/92 border border-white/10 text-[11.5px] font-medium text-[#D2DCF4]">
+          {modelStatus === 'loading'
+            ? 'Loading .GLB 3D model…'
+            : customModel && modelStatus === 'loaded'
+            ? `Custom 3D: ${customModel.name}`
+            : 'Drag to rotate 360° · Scroll to zoom'}
+        </div>
+        {modelMessage && (
+          <div className="px-3 py-1 rounded-lg bg-[#2B1220]/95 border border-[#FF2E93]/40 text-[11px] text-[#FFB3D6]">
+            {modelMessage}
+          </div>
+        )}
       </div>
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".glb,.gltf"
+        onChange={handleGlbUpload}
+        className="hidden"
+        aria-label="Upload GLB or GLTF 3D model"
+      />
 
       {/* Collapsible Unified Bottom Control Dock */}
       <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center max-w-[95%]">
@@ -595,6 +767,30 @@ export const Product3DViewer: React.FC<Product3DViewerProps> = ({ product, color
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
+
+            <span className="w-px h-4 bg-white/12 mx-0.5" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              title="Load your own licensed .glb or .gltf 3D model"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#D2DCF4] hover:text-white hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Upload className="w-3 h-3 text-[#00F0FF]" aria-hidden="true" />
+              <span className="hidden sm:inline">.GLB</span>
+            </button>
+
+            {customModel && (
+              <button
+                type="button"
+                onClick={clearCustomModel}
+                title="Remove custom 3D model and return to built-in model"
+                aria-label="Remove custom 3D model"
+                className="p-1.5 rounded-lg text-[#FF8DC2] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
 
             {hasExplode && (
               <>

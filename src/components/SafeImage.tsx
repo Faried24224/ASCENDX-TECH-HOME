@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Package } from 'lucide-react';
 
 interface SafeImageProps {
@@ -21,6 +21,11 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
+  useEffect(() => {
+    setFailed(false);
+    setLoaded(false);
+  }, [src]);
+
   if (failed) {
     return (
       <div
@@ -40,7 +45,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
     <div className={`relative overflow-hidden bg-[#121423] ${wrapperClassName}`}>
       {!loaded && (
         <div
-          className="absolute inset-0 bg-gradient-to-br from-[#1A1D30] to-[#111320] animate-pulse"
+          className="absolute inset-0 bg-gradient-to-br from-[#1A1D30] to-[#111320]"
           aria-hidden="true"
         />
       )}
@@ -48,6 +53,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
         src={src}
         alt={alt}
         loading={loading}
+        decoding="async"
         referrerPolicy="no-referrer"
         onLoad={() => setLoaded(true)}
         onError={() => setFailed(true)}

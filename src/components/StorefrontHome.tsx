@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Box,
   Headphones,
@@ -23,6 +23,17 @@ interface StorefrontHomeProps {
   onSetCompareSlot: (slotIndex: number, productId: string) => void;
 }
 
+const HERO_IPHONE = GADGETS.find((g) => g.id === 'apple-iphone-16-pro-max')!;
+const HERO_GALAXY = GADGETS.find((g) => g.id === 'samsung-galaxy-s25-ultra')!;
+const GAMING_ITEMS = GADGETS.filter((g) => g.category === 'Gaming');
+const GAMING_HERO_MAIN =
+  GADGETS.find((g) => g.id === 'nintendo-switch-oled-handheld') ?? GAMING_ITEMS[0];
+const GAMING_HERO_TOP =
+  GADGETS.find((g) => g.id === 'asus-rog-azoth-key-75') ?? GAMING_ITEMS[2];
+const GAMING_HERO_BOTTOM =
+  GADGETS.find((g) => g.id === 'logitech-gpx-superlight-mouse') ?? GAMING_ITEMS[3];
+const FEATURED_AUDIO = GADGETS.filter((g) => g.category === 'Audio').slice(0, 3);
+
 export const StorefrontHome: React.FC<StorefrontHomeProps> = ({
   onQuickView,
   onAddToBag,
@@ -38,21 +49,24 @@ export const StorefrontHome: React.FC<StorefrontHomeProps> = ({
     'asus-rog-azoth-key-75',
   ]);
 
-  const iphone = GADGETS.find((g) => g.id === 'apple-iphone-16-pro-max')!;
-  const galaxy = GADGETS.find((g) => g.id === 'samsung-galaxy-s25-ultra')!;
-  const gaming = GADGETS.filter((g) => g.category === 'Gaming');
-  const gamingHeroMain =
-    GADGETS.find((g) => g.id === 'nintendo-switch-oled-handheld') ?? gaming[0];
-  const gamingHeroTop =
-    GADGETS.find((g) => g.id === 'asus-rog-azoth-key-75') ?? gaming[2];
-  const gamingHeroBottom =
-    GADGETS.find((g) => g.id === 'logitech-gpx-superlight-mouse') ?? gaming[3];
-  const audioItems = GADGETS.filter((g) => g.category === 'Audio');
+  const iphone = HERO_IPHONE;
+  const galaxy = HERO_GALAXY;
+  const gaming = GAMING_ITEMS;
+  const gamingHeroMain = GAMING_HERO_MAIN;
+  const gamingHeroTop = GAMING_HERO_TOP;
+  const gamingHeroBottom = GAMING_HERO_BOTTOM;
+  const audioItems = FEATURED_AUDIO;
 
-  const bundleItems = gaming.filter((g) => bundleIds.includes(g.id));
-  const rawTotal = bundleItems.reduce((sum, g) => sum + g.price, 0);
-  const hasDiscount = bundleItems.length >= 2;
-  const finalTotal = hasDiscount ? Math.round(rawTotal * 0.85) : rawTotal;
+  const { bundleItems, hasDiscount, finalTotal } = useMemo(() => {
+    const items = gaming.filter((g) => bundleIds.includes(g.id));
+    const raw = items.reduce((sum, g) => sum + g.price, 0);
+    const discount = items.length >= 2;
+    return {
+      bundleItems: items,
+      hasDiscount: discount,
+      finalTotal: discount ? Math.round(raw * 0.85) : raw,
+    };
+  }, [bundleIds, gaming]);
 
   const toggleBundle = (id: string) =>
     setBundleIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));

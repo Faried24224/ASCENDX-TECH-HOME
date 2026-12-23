@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import {
   Box,
   Check,
@@ -14,8 +14,11 @@ import {
 } from 'lucide-react';
 import { useCurrency } from '../context/CurrencyContext';
 import { GadgetProduct } from '../data/mockups';
-import { Product3DViewer } from './Product3DViewer';
 import { SafeImage } from './SafeImage';
+
+const Product3DViewer = React.lazy(() =>
+  import('./Product3DViewer').then((m) => ({ default: m.Product3DViewer }))
+);
 
 export interface BagEntry {
   product: GadgetProduct;
@@ -102,7 +105,16 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
         {/* Interactive 3D Model / Photo Stage */}
         <div className="md:col-span-6 relative h-[320px] sm:h-[390px] md:h-[620px] bg-[#070914] border-b md:border-b-0 md:border-r border-white/8">
           {viewMode === '3d' ? (
-            <Product3DViewer product={product} colorHex={activeColor.hex} />
+            <Suspense
+              fallback={
+                <div className="w-full h-full flex flex-col items-center justify-center bg-[#0E1118] text-[#98A6C7] text-[13px] gap-2.5">
+                  <Box className="w-6 h-6 text-[#00F0FF] opacity-80" aria-hidden="true" />
+                  <span>Loading 3D studio model...</span>
+                </div>
+              }
+            >
+              <Product3DViewer product={product} colorHex={activeColor.hex} />
+            </Suspense>
           ) : (
             <SafeImage
               src={product.image}
@@ -357,8 +369,14 @@ export const BagDrawer: React.FC<BagDrawerProps> = ({
     if (!open) {
       setCheckedOut(false);
       setOrderSummary(null);
+      return;
     }
-  }, [open]);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
 
   if (!open) return null;
 

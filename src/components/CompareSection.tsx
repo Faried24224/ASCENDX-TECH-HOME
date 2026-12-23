@@ -21,6 +21,13 @@ const COMPARE_ROWS: { label: string; keys: string[] }[] = [
   { label: 'Dimensions & Weight', keys: ['Weight', 'Dimensions', 'Build', 'Material'] },
 ];
 
+const GADGET_MAP = new Map<string, GadgetProduct>(GADGETS.map((g) => [g.id, g]));
+const COMPARE_OPTIONS = GADGETS.map((g) => (
+  <option key={g.id} value={g.id}>
+    {g.brand} · {g.name}
+  </option>
+));
+
 function getSpecValue(product: GadgetProduct, keys: string[]): string {
   for (const k of keys) {
     const row = product.detailedSpecs.find((s) =>
@@ -31,7 +38,7 @@ function getSpecValue(product: GadgetProduct, keys: string[]): string {
   return '—';
 }
 
-export const CompareSection: React.FC<CompareSectionProps> = ({
+export const CompareSection: React.FC<CompareSectionProps> = React.memo(({
   compareIds,
   onSetCompareSlot,
   onRemoveCompare,
@@ -40,7 +47,7 @@ export const CompareSection: React.FC<CompareSectionProps> = ({
 }) => {
   const { formatNaira } = useCurrency();
   const slots = [0, 1, 2].map((idx) =>
-    GADGETS.find((g) => g.id === compareIds[idx]) ?? GADGETS[idx]
+    GADGET_MAP.get(compareIds[idx]) ?? GADGETS[idx]
   );
 
   return (
@@ -82,11 +89,7 @@ export const CompareSection: React.FC<CompareSectionProps> = ({
                           onChange={(e) => onSetCompareSlot(idx, e.target.value)}
                           className="w-full px-3 py-2 rounded-lg bg-[#10152B] border border-white/12 text-[12.5px] font-semibold text-white cursor-pointer"
                         >
-                          {GADGETS.map((g) => (
-                            <option key={g.id} value={g.id}>
-                              {g.brand} · {g.name}
-                            </option>
-                          ))}
+                          {COMPARE_OPTIONS}
                         </select>
                       </label>
                       {compareIds.length > 2 && compareIds.includes(product.id) && (
@@ -175,4 +178,5 @@ export const CompareSection: React.FC<CompareSectionProps> = ({
       </div>
     </section>
   );
-};
+});
+CompareSection.displayName = 'CompareSection';

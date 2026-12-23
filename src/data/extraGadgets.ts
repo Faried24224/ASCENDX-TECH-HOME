@@ -896,8 +896,8 @@ export function createExtraGadgets(PHOTO: Record<string, string>): GadgetProduct
     price: 299,
     summary:
       'Pocket-sized noise-cancelling reference earbuds with Dual Processor V2 + QN2e, 8.4mm Dynamic Driver X, LDAC hi-res audio, and bone conduction.',
-    image: PHOTO.earbudsDuo,
-    imageAlt: 'Sony WF-1000XM5 true wireless earbuds',
+    image: '/src/assets/images/airpods_pro_2_studio_1798002376917.jpg',
+    imageAlt: 'Sony WF-1000XM5 Platinum Silver rounded true wireless earbuds in open charging case on dark studio surface',
     specs: ['Best-in-Class ANC', 'LDAC Hi-Res', '8.4mm Driver X', '24h w/ Case'],
     detailedSpecs: [
       { label: 'Drivers & ANC', value: '8.4mm Dynamic Driver X · Integrated Processor V2 + QN2e' },
@@ -911,7 +911,7 @@ export function createExtraGadgets(PHOTO: Record<string, string>): GadgetProduct
     availability: 'In stock',
     rating: '4.8',
     reviewCount: 625,
-    photoCredit: 'Unsplash',
+    photoCredit: 'AscendX+ Studio',
   },
   {
     id: 'marshall-stanmore-iii',

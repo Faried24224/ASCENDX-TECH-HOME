@@ -40,6 +40,8 @@ export interface GadgetProduct {
   rating: string;
   reviewCount: number;
   photoCredit: string;
+  /** Optional path or URL to a licensed .glb / .gltf 3D model (e.g. "/models/iphone-16-pro-max.glb") */
+  modelUrl?: string;
 }
 
 // Verified free-to-use Unsplash photography
@@ -120,8 +122,8 @@ export const GADGETS: GadgetProduct[] = [
     price: 1199,
     summary:
       'Grade 5 Titanium flagship powered by A18 Pro with a 6.9-inch Super Retina XDR ProMotion display, Camera Control, and 4K 120 fps Dolby Vision video.',
-    image: PHOTO.phoneProBlack,
-    imageAlt: 'Apple iPhone 16 Pro Max triple rear camera array close-up',
+    image: '/src/assets/images/iphone_16_pro_max_studio_1798000317305.jpg',
+    imageAlt: 'Apple iPhone 16 Pro Max in Black Titanium with triple rear camera array on dark slate plinth',
     specs: ['6.9" XDR 120Hz', 'A18 Pro (3nm)', '48MP + 5× Zoom', '256GB Base'],
     detailedSpecs: [
       { label: 'Display', value: '6.9" Super Retina XDR OLED, 2868×1320 (460 ppi), ProMotion 120Hz, Always-On, Dynamic Island, 2,000 nits outdoor peak' },
@@ -149,7 +151,7 @@ export const GADGETS: GadgetProduct[] = [
     availability: 'In stock',
     rating: '4.9',
     reviewCount: 1284,
-    photoCredit: 'Unsplash',
+    photoCredit: 'AscendX+ Studio',
   },
   {
     id: 'samsung-galaxy-s25-ultra',
@@ -159,8 +161,8 @@ export const GADGETS: GadgetProduct[] = [
     price: 1299,
     summary:
       'Titanium AI powerhouse with Snapdragon 8 Elite for Galaxy, 200MP quad camera array, anti-reflective Gorilla Armor 2, and built-in S Pen.',
-    image: PHOTO.phoneDarkFlatlay,
-    imageAlt: 'Samsung Galaxy S25 Ultra flagship smartphone on dark slate desk',
+    image: '/src/assets/images/galaxy_s25_ultra_studio_1798000318532.jpg',
+    imageAlt: 'Samsung Galaxy S25 Ultra in Titanium Black showing floating rear camera rings on dark plinth',
     specs: ['6.9" QHD+ 120Hz', 'Snapdragon 8 Elite', '200MP Quad Cam', '5,000 mAh'],
     detailedSpecs: [
       { label: 'Display', value: '6.9" Dynamic LTPO AMOLED 2X QHD+ (3120×1440), 1–120Hz adaptive, Vision Booster, Corning Gorilla Armor 2' },
@@ -188,7 +190,7 @@ export const GADGETS: GadgetProduct[] = [
     availability: 'In stock',
     rating: '4.9',
     reviewCount: 942,
-    photoCredit: 'Unsplash',
+    photoCredit: 'AscendX+ Studio',
   },
   {
     id: 'google-pixel-9-pro',
@@ -198,8 +200,8 @@ export const GADGETS: GadgetProduct[] = [
     price: 999,
     summary:
       'Pro-grade compact camera flagship with 16GB RAM, Tensor G4 silicon, Super Actua 3,000-nit LTPO OLED, and 7 years of guaranteed Pixel drops.',
-    image: PHOTO.phoneTop,
-    imageAlt: 'Google Pixel 9 Pro smartphone held cleanly on dark studio backdrop',
+    image: '/src/assets/images/pixel_9_pro_studio_1798000318802.jpg',
+    imageAlt: 'Google Pixel 9 Pro in Obsidian showing horizontal pill camera visor on dark pedestal',
     specs: ['6.3" 3000-nit', 'Google Tensor G4', '16GB RAM', '50MP + 5× Pro'],
     detailedSpecs: [
       { label: 'Display', value: '6.3" Super Actua LTPO OLED (2856×1280, 495 ppi), 1–120Hz, 2,000 nits HDR / 3,000 nits peak, Victus 2' },
@@ -228,7 +230,7 @@ export const GADGETS: GadgetProduct[] = [
     availability: 'In stock',
     rating: '4.8',
     reviewCount: 681,
-    photoCredit: 'Unsplash',
+    photoCredit: 'AscendX+ Studio',
   },
   {
     id: 'xiaomi-15-ultra',
@@ -238,8 +240,8 @@ export const GADGETS: GadgetProduct[] = [
     price: 1249,
     summary:
       'Co-engineered with Leica Summilux optics featuring a 1-inch Sony LYT-900 main sensor, 200MP periscope telephoto, 3,200-nit WQHD+ screen, and 90W HyperCharge.',
-    image: PHOTO.phoneMinimal,
-    imageAlt: 'Xiaomi 15 Ultra photography flagship smartphone rear silhouette',
+    image: '/src/assets/images/xiaomi_15_ultra_studio_1798000320568.jpg',
+    imageAlt: 'Xiaomi 15 Ultra two-tone black leatherette flagship with circular knurled quad-camera island',
     specs: ['6.73" WQHD+', '200MP Leica', 'Snapdragon 8 Elite', '90W + 5,410 mAh'],
     detailedSpecs: [
       { label: 'Display', value: '6.73" WQHD+ (3200×1440) LTPO AMOLED, 1–120Hz, 3,200 nits peak, Dolby Vision, HDR10+, Shield Glass 2.0' },
@@ -265,7 +267,7 @@ export const GADGETS: GadgetProduct[] = [
     availability: 'Limited run',
     rating: '4.9',
     reviewCount: 428,
-    photoCredit: 'Unsplash',
+    photoCredit: 'AscendX+ Studio',
   },
   {
     id: 'apple-iphone-16',
@@ -351,8 +353,8 @@ export const GADGETS: GadgetProduct[] = [
     price: 1999,
     summary:
       'Pro workstation with M4 Pro silicon, 120Hz Liquid Retina XDR display, Thunderbolt 5 ports, 24GB unified memory, and up to 22-hour battery life.',
-    image: PHOTO.laptopViolet,
-    imageAlt: 'Apple MacBook Pro 14-inch aluminum chassis in studio lighting',
+    image: '/src/assets/images/macbook_pro_14_studio_1798000320084.jpg',
+    imageAlt: 'Apple MacBook Pro 14-inch in Space Black with dark turned-off display on studio plinth',
     specs: ['14.2" XDR 120Hz', 'M4 Pro 12-Core', '24GB Unified', '22h Battery'],
     detailedSpecs: [
       { label: 'Display', value: '14.2" Liquid Retina XDR Mini-LED (3024×1964, 254 ppi), ProMotion 120Hz, 1,000 nits SDR / 1,600 nits HDR peak' },
@@ -376,7 +378,7 @@ export const GADGETS: GadgetProduct[] = [
     availability: 'In stock',
     rating: '4.9',
     reviewCount: 846,
-    photoCredit: 'Unsplash',
+    photoCredit: 'AscendX+ Studio',
   },
   {
     id: 'samsung-galaxy-book5-pro',
@@ -442,8 +444,8 @@ export const GADGETS: GadgetProduct[] = [
     price: 699,
     summary:
       'Sony’s most powerful console with PSSR AI upscaling, 67% more GPU compute units, 2–3× faster ray tracing, 2TB custom NVMe SSD, and Wi-Fi 7.',
-    image: PHOTO.gamingPs5,
-    imageAlt: 'Sony PlayStation 5 Pro gaming console angled in studio light',
+    image: '/src/assets/images/ps5_pro_studio_1798000320519.jpg',
+    imageAlt: 'Sony PlayStation 5 Pro white console with triple black louvered vents on dark studio plinth',
     specs: ['16.7 TFLOPS GPU', '2TB NVMe SSD', 'PSSR AI 4K', 'Wi-Fi 7'],
     detailedSpecs: [
       { label: 'CPU', value: 'x86-64 AMD Ryzen "Zen 2", 8 cores / 16 threads (up to 3.85 GHz Boost)' },
@@ -458,7 +460,7 @@ export const GADGETS: GadgetProduct[] = [
     availability: 'In stock',
     rating: '4.9',
     reviewCount: 1120,
-    photoCredit: 'Unsplash',
+    photoCredit: 'AscendX+ Studio',
   },
   {
     id: 'nintendo-switch-oled-handheld',
@@ -468,8 +470,8 @@ export const GADGETS: GadgetProduct[] = [
     price: 349,
     summary:
       'Vibrant 7-inch OLED handheld with wide adjustable stand, wired LAN dock, enhanced onboard audio, and 64GB internal storage.',
-    image: PHOTO.gamingSwitch,
-    imageAlt: 'Nintendo Switch OLED handheld gaming console on dark studio background',
+    image: '/src/assets/images/switch_oled_studio_1798002375176.jpg',
+    imageAlt: 'Nintendo Switch OLED white edition handheld console with turned-off display on dark plinth',
     specs: ['7" OLED Screen', '64GB Storage', 'LAN Dock', '9h Max Battery'],
     detailedSpecs: [
       { label: 'Display', value: '7.0" Capacitive Multi-Touch OLED (1280×720 handheld / 1080p60 docked)' },
@@ -487,7 +489,7 @@ export const GADGETS: GadgetProduct[] = [
     availability: 'In stock',
     rating: '4.9',
     reviewCount: 2340,
-    photoCredit: 'Unsplash',
+    photoCredit: 'AscendX+ Studio',
   },
   {
     id: 'asus-rog-azoth-key-75',
@@ -497,8 +499,8 @@ export const GADGETS: GadgetProduct[] = [
     price: 249,
     summary:
       'Custom gasket-mount 75% wireless gaming keyboard with OLED status screen, hot-swappable lubricated NX switches, and tri-mode SpeedNova wireless.',
-    image: PHOTO.gamingKbRgb,
-    imageAlt: 'ASUS ROG Azoth 75% RGB mechanical gaming keyboard close-up',
+    image: '/src/assets/images/rog_azoth_keyboard_studio_1798002374687.jpg',
+    imageAlt: 'ASUS ROG Azoth 75% gunmetal aluminum mechanical keyboard with rotary knob and turned-off OLED',
     specs: ['75% Gasket Mount', 'OLED Display', 'Hot-Swap NX', 'Tri-Mode BT/2.4G'],
     detailedSpecs: [
       { label: 'Layout & Mount', value: '75% compact layout · silicone gasket mount with 3-layer dampening foam' },
@@ -515,7 +517,7 @@ export const GADGETS: GadgetProduct[] = [
     availability: 'In stock',
     rating: '4.8',
     reviewCount: 418,
-    photoCredit: 'Unsplash',
+    photoCredit: 'AscendX+ Studio',
   },
   {
     id: 'logitech-gpx-superlight-mouse',
@@ -525,8 +527,8 @@ export const GADGETS: GadgetProduct[] = [
     price: 159,
     summary:
       '60g esports wireless mouse featuring HERO 2 44K sensor, Lightforce hybrid optical-mechanical switches, and native 8,000Hz polling.',
-    image: PHOTO.gamingMouseDark,
-    imageAlt: 'Logitech G Pro X Superlight 2 matte black wireless gaming mouse',
+    image: '/src/assets/images/gpx_superlight_mouse_studio_1798002377928.jpg',
+    imageAlt: 'Logitech G Pro X Superlight 2 matte black wireless esports mouse on dark studio plinth',
     specs: ['60g Weight', 'HERO 2 44K DPI', '8,000Hz Poll', '95h Battery'],
     detailedSpecs: [
       { label: 'Sensor', value: 'HERO 2 optical sensor · up to 44,000 DPI, 888 IPS, 88G acceleration' },
@@ -543,7 +545,7 @@ export const GADGETS: GadgetProduct[] = [
     availability: 'In stock',
     rating: '4.9',
     reviewCount: 892,
-    photoCredit: 'Unsplash',
+    photoCredit: 'AscendX+ Studio',
   },
   {
     id: 'sony-dualsense-controller',
@@ -608,8 +610,8 @@ export const GADGETS: GadgetProduct[] = [
     price: 399,
     summary:
       'Industry-leading noise-canceling over-ears driven by Dual Processors (QN1 + V1), 8 beamforming microphones, 30mm carbon drivers, and LDAC lossless.',
-    image: PHOTO.headphonesStudio,
-    imageAlt: 'Sony WH-1000XM5 matte black noise canceling headphones',
+    image: '/src/assets/images/sony_wh1000xm5_studio_1798002375725.jpg',
+    imageAlt: 'Sony WH-1000XM5 matte black wireless noise-canceling headphones on dark pedestal',
     specs: ['Dual Chip ANC', '30h Battery', 'LDAC Hi-Res', '250g Light'],
     detailedSpecs: [
       { label: 'Driver Unit', value: '30mm dome type, carbon fiber composite soft-edge diaphragm' },
@@ -627,7 +629,7 @@ export const GADGETS: GadgetProduct[] = [
     availability: 'In stock',
     rating: '4.9',
     reviewCount: 2115,
-    photoCredit: 'Unsplash',
+    photoCredit: 'AscendX+ Studio',
   },
   {
     id: 'apple-airpods-pro-2-buds',
@@ -662,8 +664,8 @@ export const GADGETS: GadgetProduct[] = [
     price: 179,
     summary:
       'Rugged IP67 waterproof Bluetooth speaker with racetrack driver, dual passive bass radiators, 20-hour battery, and integrated USB powerbank.',
-    image: PHOTO.speakerPortable,
-    imageAlt: 'JBL Charge 5 cylindrical portable Bluetooth speaker on dark surface',
+    image: '/src/assets/images/jbl_charge_5_studio_1798002377693.jpg',
+    imageAlt: 'JBL Charge 5 matte black cylindrical portable Bluetooth speaker on dark charcoal plinth',
     specs: ['IP67 Waterproof', '20h Playtime', '40W RMS Output', 'Powerbank Out'],
     detailedSpecs: [
       { label: 'Transducers', value: '52×90mm woofer (30W RMS) + 20mm tweeter (10W RMS) + dual bass radiators' },
@@ -679,7 +681,7 @@ export const GADGETS: GadgetProduct[] = [
     availability: 'In stock',
     rating: '4.8',
     reviewCount: 912,
-    photoCredit: 'Unsplash',
+    photoCredit: 'AscendX+ Studio',
   },
   {
     id: 'shure-sm7db-mic',

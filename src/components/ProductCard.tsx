@@ -16,7 +16,7 @@ interface ProductCardProps {
   onToggleCompare?: (id: string) => void;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({
+export const ProductCard: React.FC<ProductCardProps> = React.memo(({
   product,
   accentHex = '#00F0FF',
   onQuickView,
@@ -166,4 +166,5 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
     </article>
   );
-};
+});
+ProductCard.displayName = 'ProductCard';

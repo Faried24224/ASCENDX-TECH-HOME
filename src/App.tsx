@@ -3,11 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Heart, ShoppingBag, User } from 'lucide-react';
 import { AiChatbox } from './components/AiChatbox';
-import { AuthModal } from './components/AuthModal';
-import { BagDrawer, BagEntry, QuickViewModal } from './components/BagAndQuickView';
+import type { BagEntry } from './components/BagAndQuickView';
 import { BrandLogo } from './components/BrandLogo';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SiteFooter } from './components/SiteFooter';
@@ -16,6 +15,17 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { CurrencyProvider } from './context/CurrencyContext';
 import { GADGETS, GadgetProduct } from './data/mockups';
 
+const AuthModal = React.lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+const BagDrawer = React.lazy(() =>
+  import('./components/BagAndQuickView').then((m) => ({ default: m.BagDrawer }))
+);
+const QuickViewModal = React.lazy(() =>
+  import('./components/BagAndQuickView').then((m) => ({ default: m.QuickViewModal }))
+);
+
+const GADGET_MAP = new Map<string, GadgetProduct>(GADGETS.map((g) => [g.id, g]));
 const BAG_STORAGE_KEY = 'ascendx-bag-v1';
 const WISHLIST_STORAGE_KEY = 'ascendx-wishlist-v1';
 const DEFAULT_COMPARE_IDS = [
@@ -68,6 +78,13 @@ function StorefrontApp() {
   const [compareIds, setCompareIds] = useState<string[]>(DEFAULT_COMPARE_IDS);
   const [toast, setToast] = useState<string | null>(null);
   const syncedUidRef = useRef<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -114,7 +131,7 @@ function StorefrontApp() {
           }
           for (const item of cloudItems) {
             if (map.has(item.itemId)) continue;
-            const catalogBase = GADGETS.find((g) => g.id === item.productId) ?? GADGETS[0];
+            const catalogBase = GADGET_MAP.get(item.productId) ?? GADGETS[0];
             map.set(item.itemId, {
               product: {
                 ...catalogBase,
@@ -137,21 +154,25 @@ function StorefrontApp() {
 
   const bagCount = useMemo(() => bag.reduce((s, e) => s + e.qty, 0), [bag]);
 
-  const showToast = (message: string) => {
+  const showToast = useCallback((message: string) => {
     setToast(message);
-    window.setTimeout(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
       setToast((curr) => (curr === message ? null : curr));
+      toastTimerRef.current = null;
     }, 2400);
-  };
+  }, []);
 
-  const resolveBaseProductId = (variantId: string): string => {
-    const exact = GADGETS.find((g) => g.id === variantId);
+  const resolveBaseProductId = useCallback((variantId: string): string => {
+    const exact = GADGET_MAP.get(variantId);
     if (exact) return exact.id;
     const prefix = GADGETS.find((g) => variantId.startsWith(`${g.id}-`));
     return prefix ? prefix.id : variantId;
-  };
+  }, []);
 
-  const handleAddToBag = (product: GadgetProduct) => {
+  const handleAddToBag = useCallback((product: GadgetProduct) => {
     let nextQty = 1;
     setBag((prev) => {
       const idx = prev.findIndex((e) => e.product.id === product.id);
@@ -173,10 +194,10 @@ function StorefrontApp() {
       });
     }
     showToast(`Added ${product.name}`);
-  };
+  }, [user, emailVerified, profile, upsertCloudBagItem, resolveBaseProductId, showToast]);
 
-  const handleToggleWishlist = (id: string) => {
-    const product = GADGETS.find((g) => g.id === id);
+  const handleToggleWishlist = useCallback((id: string) => {
+    const product = GADGET_MAP.get(id);
     setWishlistIds((prev) => {
       const exists = prev.includes(id);
       const next = exists ? prev.filter((item) => item !== id) : [...prev, id].slice(0, 50);
@@ -188,10 +209,10 @@ function StorefrontApp() {
       }
       return next;
     });
-  };
+  }, [user, emailVerified, profile, syncWishlistToCloud, showToast]);
 
-  const handleToggleCompare = (id: string) => {
-    const product = GADGETS.find((g) => g.id === id);
+  const handleToggleCompare = useCallback((id: string) => {
+    const product = GADGET_MAP.get(id);
     setCompareIds((prev) => {
       if (prev.includes(id)) {
         if (prev.length <= 2) {
@@ -211,9 +232,9 @@ function StorefrontApp() {
       if (product) showToast(`Added ${product.name} to compare`);
       return [...prev, id];
     });
-  };
+  }, [showToast]);
 
-  const handleSetCompareSlot = (slotIndex: number, productId: string) => {
+  const handleSetCompareSlot = useCallback((slotIndex: number, productId: string) => {
     setCompareIds((prev) => {
       const next = [...prev];
       while (next.length < 3) {
@@ -223,7 +244,7 @@ function StorefrontApp() {
       next[slotIndex] = productId;
       return next;
     });
-  };
+  }, []);
 
   const handleUpdateQty = (id: string, delta: number) => {
     const target = bag.find((e) => e.product.id === id);
@@ -408,23 +429,31 @@ function StorefrontApp() {
         </div>
       )}
 
-      <QuickViewModal
-        product={quickViewProduct}
-        onClose={() => setQuickViewProduct(null)}
-        onAddToBag={handleAddToBag}
-        isWishlisted={quickViewProduct ? wishlistIds.includes(quickViewProduct.id) : false}
-        onToggleWishlist={handleToggleWishlist}
-      />
-      <BagDrawer
-        open={bagOpen}
-        items={bag}
-        onClose={() => setBagOpen(false)}
-        onUpdateQty={handleUpdateQty}
-        onRemove={handleRemove}
-        onClear={handleClearBag}
-        onPlaceOrder={handlePlaceOrder}
-      />
-      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} onToast={showToast} />
+      <Suspense fallback={null}>
+        {quickViewProduct && (
+          <QuickViewModal
+            product={quickViewProduct}
+            onClose={() => setQuickViewProduct(null)}
+            onAddToBag={handleAddToBag}
+            isWishlisted={wishlistIds.includes(quickViewProduct.id)}
+            onToggleWishlist={handleToggleWishlist}
+          />
+        )}
+        {bagOpen && (
+          <BagDrawer
+            open={bagOpen}
+            items={bag}
+            onClose={() => setBagOpen(false)}
+            onUpdateQty={handleUpdateQty}
+            onRemove={handleRemove}
+            onClear={handleClearBag}
+            onPlaceOrder={handlePlaceOrder}
+          />
+        )}
+        {authOpen && (
+          <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} onToast={showToast} />
+        )}
+      </Suspense>
       <AiChatbox onQuickView={setQuickViewProduct} />
     </div>
   );
